@@ -106,15 +106,35 @@ PAPERS = [
                 "set out all three positions as live.",
             ]),
             ("What changed", [
-                "No single discovery moved the question. Scholars stopped reading the Gospels as "
-                "chronicles and began reading them as arranged testimony. Once an evangelist could place "
-                "an event for its meaning, one cleansing told twice became the simpler reading.",
+                "No single discovery moved the question. In 1919 Karl Ludwig Schmidt argued that much of "
+                "the order of events in Matthew, Mark and Luke is the evangelists’ own arrangement of "
+                "stories that had once circulated separately, and form critics in Germany, and later in "
+                "Britain and America, built on that argument. Scholars began reading the Gospels as "
+                "arranged testimony rather than as chronicles.",
+                "Whether John’s order is arranged too is a separate question, and an old one. In the third "
+                "century Origen noticed that John puts the clearing first and the others put it last, and "
+                "he allowed that an evangelist might set an event at another time for the sake of its "
+                "spiritual truth. Once an evangelist could place an event for its meaning, one cleansing "
+                "told twice became a live reading, though not a proven one.",
             ]),
             ("Where it stands", [
                 "By 2015 Allan Chapple, who himself defends two cleansings, called one late cleansing "
                 "the view of “the overwhelming majority.” It is a majority, not a settlement: a standing "
                 "group of commentators still holds two, and a minority of one-event scholars places the "
                 "single event early, where John has it. “Generally” is the honest word.",
+            ]),
+            ("Why the texts must decide", [
+                "A majority does not settle the question; the texts must. The strongest evidence for an "
+                "early event is John’s own setting, an early Passover (John 2:13). The sayings and the "
+                "responses differ too: in John the authorities ask for a sign, while in Mark the chief "
+                "priests and scribes seek a way to destroy him (Mark 11:18). Those differences are why "
+                "careful scholars still count two.",
+                "The case for one rests on the acts the accounts share, the disrupted commerce, the "
+                "overturned tables and the dove sellers, and on Mark’s sequence, which ties the clearing "
+                "to the final visit. In John the early placement brings the death and resurrection into "
+                "view from the start: the narrator identifies the temple with Jesus’ body (John 2:19–22). "
+                "I read one clearing, in the last week. That is a judgment on the evidence, not a "
+                "settlement of it.",
             ]),
         ],
     ),
