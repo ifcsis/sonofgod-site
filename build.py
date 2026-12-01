@@ -13,7 +13,7 @@ SITE = "https://sonofgod.love"
 OUT = "site"
 EMAIL = "steele@sonofgod.love"
 ORCID = "https://orcid.org/0009-0004-3600-4115"
-UPDATED = "2026-11-26"
+UPDATED = "2026-12-01"
 
 PERSON = {
     "@type": "Person", "@id": SITE + "/library#author",
@@ -182,6 +182,41 @@ PAPERS = [
     ),
 ]
 
+
+# ---------------------------------------------------------------- images
+CREDIT = "Images directed by S. Harrison Knudson, made with AI image tools."
+IMAGES = [
+    dict(f="teaching-outer-court.jpg", w=1800, h=768,
+         title="Teaching in the outer court",
+         cap="Late afternoon. Jesus teaches a seated crowd on the open pavement of the outer court, "
+             "with the colonnades running the length of the platform behind them.",
+         ref="Luke 19:47"),
+    dict(f="sellers-lead-animals-out.jpg", w=1800, h=600,
+         title="The sellers lead their animals out",
+         cap="Sheep, oxen and caged doves are led out under the portico, while the court beyond "
+             "stretches toward the sanctuary. A cord hangs at his side.",
+         ref="John 2:14–16"),
+    dict(f="take-these-things-hence.jpg", w=1774, h=887,
+         title="“Take these things hence”",
+         cap="He points the way out; the flocks and herds move off across the court, and a man "
+             "carries his doves beside him.",
+         ref="John 2:16"),
+    dict(f="teaching-beneath-portico.jpg", w=1774, h=887,
+         title="Teaching beneath the portico",
+         cap="Seated in the shade of the portico, he teaches a family and elders, with the "
+             "Passover crowds filling the court behind.",
+         ref="Mark 11:17"),
+    dict(f="healing-blind-and-lame.jpg", w=1536, h=1024,
+         title="The blind and the lame",
+         cap="The blind and the lame come to him in the temple and are healed; children shout, "
+             "and two leaders look on.",
+         ref="Matthew 21:14–15"),
+]
+def fig(im, cls="fig", lazy=True):
+    return (f'<figure class="{cls}"><img src="/img/cleansing/{im["f"]}" alt="{e(im["title"] + ". " + im["cap"])}" '
+            f'width="{im["w"]}" height="{im["h"]}"{" loading=\"lazy\"" if lazy else ""}>'
+            f'<figcaption><b>{e(im["title"])}</b> {e(im["cap"])} <span class="ref">({e(im["ref"])})</span></figcaption></figure>')
+
 # ---------------------------------------------------------------- shared CSS for new pages
 def base_css():
     s = open("src/home.html").read()
@@ -214,6 +249,14 @@ article.hero{padding:56px 0 10px}
 .prose p.lede{font-size:17.5px}
 .prose a,.about a,footer a{color:var(--verd)}
 .prose a.mail{color:#F1F4F1}
+figure.fig{margin:34px 0 0}
+figure.fig img,figure.lead img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+figure.lead{margin:26px 0 8px}
+figcaption{font-size:14.5px;line-height:1.55;color:var(--soft);margin:10px 0 0;max-width:72ch}
+figcaption b{color:var(--ink);font-weight:600}
+figcaption .ref{color:var(--faint)}
+.gallery{max-width:1100px}
+.credit{font-size:13px;color:var(--faint);margin:30px 0 0}
 .note{background:var(--surface);border-left:3px solid var(--gold);padding:16px 22px;margin:28px 0 0;
  color:var(--soft);font-size:15px}
 """
@@ -320,7 +363,7 @@ lib_body = f"""<header class="hero prose">
   <h1>Current work</h1>
   <p class="lede">One-page briefs of theological and church-and-state work in progress by S. Harrison Knudson, J.D. (Steele Harrison Knudson). Full papers are available on request.</p>
 </header>
-<div class="cards">{cards}</div>
+<div class="cards">{cards}<a class="card" href="/images"><span class="tag">Images</span><h2>The temple courts</h2><p class="s">The clearing of the temple at its true scale</p><p>Five images of the outer court at Passover: teaching, the sellers leading their animals out, and healing.</p><span class="m">December 2026 · Gallery</span></a></div>
 <section class="about">
   <h3>About the author</h3>
   <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
@@ -338,6 +381,8 @@ page("/library", "Library — S. Harrison Knudson (Steele Harrison Knudson)",
                                  "url": f"{SITE}/papers/{p['slug']}"} for p in PAPERS]}) + "\n")
 
 # 3. paper briefs
+LEAD = {"one-cleansing-or-two": fig(IMAGES[1], "lead", lazy=False)
+        + '<p style="font-size:14px"><a href="/images">More images of the temple courts &rarr;</a></p>'}
 for p in PAPERS:
     secs = "".join(f"<h2>{e(h)}</h2>" + "".join(f"<p>{para}</p>" for para in paras) for h, paras in p["brief"])
     cite = f"S. Harrison Knudson, “{p['title']}: {p['sub']},” {p['kind'].lower()}, {p['status'].split(' · ')[-1]}, {SITE}/papers/{p['slug']}."
@@ -346,6 +391,7 @@ for p in PAPERS:
   <h1>{e(p['title'])}</h1>
   <p class="sub">{e(p['sub'])}</p>
   <p>By <a href="/library">S. Harrison Knudson, J.D.</a></p>
+  {LEAD.get(p['slug'], '')}
   {secs}
   <div class="note">This page is a one-page brief. The full paper is available on request.</div>
   <div class="actions"><a class="mail" href="{req_link(p)}">Request the full paper</a>
@@ -362,6 +408,22 @@ for p in PAPERS:
                    "isAccessibleForFree": True, "inLanguage": "en", "creativeWorkStatus": p["kind"]}) + "\n")
     page(f"/papers/{p['slug']}", f"{p['title']}: {p['sub']} — S. Harrison Knudson", p["description"],
          "library", body, og_type="article", extra_head=extra)
+
+# 3b. images
+page("/images", "The Temple Courts: Images — S. Harrison Knudson",
+     "Images of the outer court of Herod's temple at Passover: Jesus teaching, the sellers leading their animals out, and the healing of the blind and the lame.",
+     "library", f"""<header class="hero prose">
+  <p class="eyebrow">Images</p>
+  <h1>The temple courts</h1>
+  <p class="lede">The outer court of Herod’s temple was a vast open platform, ringed by colonnades and filled at Passover with pilgrims and their animals. These images set the clearing of the temple, and what followed it, in a space of that size: teaching, the sellers leading their animals out, and healing.</p>
+</header>
+<div class="gallery">{"".join(fig(im) for im in IMAGES)}</div>
+<p class="credit">{e(CREDIT)} See also the brief <a href="/papers/one-cleansing-or-two" style="color:var(--verd)">One Cleansing or Two</a>.</p>""",
+     extra_head=ld({"@context": "https://schema.org", "@type": "ImageGallery", "name": "The temple courts",
+                    "url": SITE + "/images", "author": PERSON,
+                    "image": [{"@type": "ImageObject", "contentUrl": f"{SITE}/img/cleansing/{im['f']}",
+                               "name": im["title"], "caption": im["cap"] + " (" + im["ref"] + ")",
+                               "creditText": CREDIT, "creator": {"@id": PERSON["@id"]}} for im in IMAGES]}) + "\n")
 
 # 4. understanding (old GoDaddy page)
 page("/understanding", "Understanding — A Theological Spectrum",
@@ -383,11 +445,12 @@ shutil.copy("favicon-src.ico", os.path.join(OUT, "favicon.ico"))
 shutil.copy("apple-touch-icon-src.png", os.path.join(OUT, "apple-touch-icon.png"))
 shutil.copy("d0734324295647ae9605783a50b33ef3.txt", os.path.join(OUT, "d0734324295647ae9605783a50b33ef3.txt"))
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = ["/", "/chart", "/survey", "/glossary", "/library", "/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS]
+urls = ["/", "/chart", "/survey", "/glossary", "/library", "/images", "/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS]
 open(os.path.join(OUT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{UPDATED}</lastmod>"
               + (f"<image:image><image:loc>{SITE}/img/s-harrison-knudson.jpg</image:loc></image:image>" if u == "/library" else "")
+              + ("".join(f"<image:image><image:loc>{SITE}/img/cleansing/{im['f']}</image:loc></image:image>" for im in IMAGES) if u == "/images" else "")
               + "</url>\n" for u in urls) + "</urlset>\n")
 open(os.path.join(OUT, "CNAME"), "w").write("sonofgod.love\n")
 print("built", len(urls), "pages")
