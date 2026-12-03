@@ -13,7 +13,7 @@ SITE = "https://sonofgod.love"
 OUT = "site"
 EMAIL = "steele@sonofgod.love"
 ORCID = "https://orcid.org/0009-0004-3600-4115"
-UPDATED = "2026-12-01"
+UPDATED = "2026-12-02"
 
 PERSON = {
     "@type": "Person", "@id": SITE + "/library#author",
@@ -363,7 +363,7 @@ lib_body = f"""<header class="hero prose">
   <h1>Current work</h1>
   <p class="lede">One-page briefs of theological and church-and-state work in progress by S. Harrison Knudson, J.D. (Steele Harrison Knudson). Full papers are available on request.</p>
 </header>
-<div class="cards">{cards}<a class="card" href="/images"><span class="tag">Images</span><h2>The temple courts</h2><p class="s">The clearing of the temple at its true scale</p><p>Five images of the outer court at Passover: teaching, the sellers leading their animals out, and healing.</p><span class="m">December 2026 · Gallery</span></a></div>
+<div class="cards">{cards}<a class="card" href="/papers/temple-mount-in-the-time-of-jesus"><span class="tag">Illustrated study</span><h2>The Temple Mount in the Time of Jesus</h2><p class="s">Herod’s Temple, its courts, crowds and Passover</p><p>The platform, gates, courts and sanctuary from Josephus, the Mishnah and archaeology, with plans, model photographs, size and crowd-capacity comparisons, a Passover lamb count, and the best videos and 3D reconstructions.</p><span class="m">December 2026 · Full illustrated paper</span></a><a class="card" href="/images"><span class="tag">Images</span><h2>The temple courts</h2><p class="s">The clearing of the temple at its true scale</p><p>Five images of the outer court at Passover: teaching, the sellers leading their animals out, and healing.</p><span class="m">December 2026 · Gallery</span></a></div>
 <section class="about">
   <h3>About the author</h3>
   <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
@@ -425,6 +425,76 @@ page("/images", "The Temple Courts: Images — S. Harrison Knudson",
                                "name": im["title"], "caption": im["cap"] + " (" + im["ref"] + ")",
                                "creditText": CREDIT, "creator": {"@id": PERSON["@id"]}} for im in IMAGES]}) + "\n")
 
+# 3c. temple mount illustrated study
+import sys as _sys
+_sys.path.insert(0, "src/temple-mount")
+from figures import FIGS as TM_FIGS
+TM_PATH = "/papers/temple-mount-in-the-time-of-jesus"
+def tm_credit(f):
+    who = e(f["by"])
+    if not f["lic"]: return who
+    lic = f["lic"][0] if not f["lic"][1] else f'<a href="{f["lic"][1]}">{f["lic"][0]}</a>'
+    return f'{who}, {lic}, <a href="{f["src"]}">via Wikimedia Commons</a>'
+def tm_fig(key, lead=False):
+    f = TM_FIGS[key]
+    cls = "lead" if lead else "fig"
+    return (f'<figure class="{cls}"><img src="/img/temple-mount/{key}.jpg" alt="{e(f["title"])}. {e(re.sub("<[^>]+>", "", f["cap"]))}" '
+            f'width="{f["w"]}" height="{f["h"]}"{"" if lead else " loading=\"lazy\""}>'
+            f'<figcaption><b>{e(f["title"])}.</b> {f["cap"]} <span class="ref">{tm_credit(f)}</span></figcaption></figure>')
+tm = open("src/temple-mount/article.html").read()
+tm = re.sub(r"<!--fig:([a-z0-9-]+)(:lead)?-->", lambda m: tm_fig(m.group(1), bool(m.group(2))), tm)
+tm = re.sub(r"<!--svg:([a-z]+)-->", lambda m: open(f"src/temple-mount/svg/{m.group(1)}.svg").read(), tm)
+tm = tm.replace("<!--credits-->", '<ul class="links credits">' + "".join(
+    f'<li><i>{e(f["title"])}</i>: {tm_credit(f)}</li>' for f in TM_FIGS.values())
+    + '<li>Diagrams and charts: drawn for this page; free to reuse with credit to sonofgod.love.</li></ul>')
+assert "<!--" not in tm, re.findall(r"<!--.*?-->", tm)
+TM_CSS = """<style>
+.tm h3{font:400 19px/1.25 Georgia,serif;margin:26px 0 8px}
+.tm .toc{background:var(--surface);border:1px solid var(--rule);padding:16px 22px;margin:26px 0 0;font-size:15px}
+.tm .toc ol{margin:8px 0 0;padding-left:22px;columns:2;column-gap:30px}
+.tm .toc li{margin:2px 0}
+.tm table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:15px;background:var(--surface)}
+.tm th,.tm td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top;color:var(--soft)}
+.tm th{color:var(--ink);font-weight:600}
+.tm table.facts th{width:30%}
+.tm ul.tight,.tm ul.links,.tm ol.timeline{color:var(--soft);font-size:16px;padding-left:20px}
+.tm ul.tight li,.tm ul.links li,.tm ol.timeline li{margin:0 0 8px}
+.tm ol.timeline{list-style:none;padding-left:0;border-left:3px solid var(--gold);margin-left:4px}
+.tm ol.timeline li{padding-left:16px}
+.tm ol.timeline b{color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-right:6px}
+.tm .figrow{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.tm .figrow figure.fig{margin-top:22px}
+.tm svg.diagram{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#F3F5F2}
+.tm figure.diagram-fig{margin:30px 0 0}
+.tm figure.fig img{width:auto;max-width:100%;max-height:640px}
+.tm .figrow{margin-bottom:24px}
+.tm figure.fig{margin-bottom:22px}
+.tm .credits{font-size:13.5px}
+.tm figcaption .ref a{color:var(--faint)}
+article.prose.tm{max-width:960px}
+.tm p,.tm .lede,.tm .sub,.tm h1{max-width:72ch}
+.tm .toc,.tm table,.tm ul,.tm ol.timeline{max-width:820px}
+@media (max-width:700px){.tm .toc ol{columns:1}.tm .figrow{grid-template-columns:1fr}}
+</style>
+"""
+tm_imgs = [{"@type": "ImageObject", "contentUrl": f"{SITE}/img/temple-mount/{k}.jpg", "name": f["title"],
+            "caption": re.sub("<[^>]+>", "", f["cap"]), "creditText": f["by"]} for k, f in TM_FIGS.items()]
+page(TM_PATH, "The Temple Mount in the Time of Jesus: Herod’s Temple Illustrated — S. Harrison Knudson",
+     "An illustrated study of Herod’s Temple Mount: walls, gates, courts and sanctuary from Josephus, the Mishnah and "
+     "archaeology, with plans, model photographs, crowd-capacity and Passover lamb estimates, and videos and 3D reconstructions.",
+     "library", tm, og_type="article",
+     extra_head=TM_CSS + f'<meta property="og:image" content="{SITE}/img/temple-mount/model-overview.jpg">\n'
+     + '<meta name="citation_title" content="The Temple Mount in the Time of Jesus">\n'
+     + '<meta name="citation_author" content="Knudson, S. Harrison">\n'
+     + f'<meta name="citation_author_orcid" content="{ORCID}">\n'
+     + ld({"@context": "https://schema.org", "@type": "ScholarlyArticle",
+           "headline": "The Temple Mount in the Time of Jesus",
+           "alternativeHeadline": "Herod’s Temple, its courts and gates, the crowds and the Passover",
+           "author": PERSON, "url": SITE + TM_PATH, "datePublished": "2026-12-02", "inLanguage": "en",
+           "isAccessibleForFree": True, "image": tm_imgs,
+           "keywords": ["Temple Mount", "Herod's Temple", "Second Temple", "Josephus", "Mishnah Middot",
+                        "Royal Stoa", "Antonia Fortress", "Passover", "Holyland Model"]}) + "\n")
+
 # 4. understanding (old GoDaddy page)
 page("/understanding", "Understanding — A Theological Spectrum",
      "Love and respect among fellow believers: why the theological spectrum was made.", "",
@@ -445,12 +515,13 @@ shutil.copy("favicon-src.ico", os.path.join(OUT, "favicon.ico"))
 shutil.copy("apple-touch-icon-src.png", os.path.join(OUT, "apple-touch-icon.png"))
 shutil.copy("d0734324295647ae9605783a50b33ef3.txt", os.path.join(OUT, "d0734324295647ae9605783a50b33ef3.txt"))
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = ["/", "/chart", "/survey", "/glossary", "/library", "/images", "/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS]
+urls = ["/", "/chart", "/survey", "/glossary", "/library", "/images", "/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS] + [TM_PATH]
 open(os.path.join(OUT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{UPDATED}</lastmod>"
               + (f"<image:image><image:loc>{SITE}/img/s-harrison-knudson.jpg</image:loc></image:image>" if u == "/library" else "")
               + ("".join(f"<image:image><image:loc>{SITE}/img/cleansing/{im['f']}</image:loc></image:image>" for im in IMAGES) if u == "/images" else "")
+              + ("".join(f"<image:image><image:loc>{SITE}/img/temple-mount/{k}.jpg</image:loc></image:image>" for k in TM_FIGS) if u == TM_PATH else "")
               + "</url>\n" for u in urls) + "</urlset>\n")
 open(os.path.join(OUT, "CNAME"), "w").write("sonofgod.love\n")
 print("built", len(urls), "pages")
