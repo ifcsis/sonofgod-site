@@ -1,7 +1,7 @@
 """Figures for 'The Temple Mount in the Time of Jesus'. Used by build.py.
 
 Every photograph is free-licensed or public domain (Wikimedia Commons), except the
-AI illustration of the outer court, which was directed by S. Harrison Knudson. Keep the
+AI illustrations of the outer court, which were directed by S. Harrison Knudson. Keep the
 credit fields accurate if an image is swapped.
 """
 C = "https://commons.wikimedia.org/wiki/File:"
@@ -46,6 +46,11 @@ FIGS = {
             "dove sellers, and pens of sheep and oxen, with the Royal Stoa at left and the sanctuary rising above the "
             "inner courts at right. It is meant to convey the scale of the court and its crowds; the placement of the "
             "market is conjectural, and it is not a historical reconstruction.",
+        by="Directed by S. Harrison Knudson, made with AI image tools", lic=None, src=None),
+    "outer-court-empty": dict(w=1800, h=600, title="The outer court emptied (illustration)",
+        cap="The same view with the court cleared: the Royal Stoa at left and the sanctuary above the inner courts at "
+            "right, with the open pavement between. Shown empty, the size of the court becomes plain. "
+            "An artistic illustration, not a historical reconstruction.",
         by="Directed by S. Harrison Knudson, made with AI image tools", lic=None, src=None),
     "warning-inscription": dict(w=1600, h=1200, title="The Temple warning inscription",
         cap="The complete Greek notice from the balustrade, found in 1871. Istanbul Archaeology Museums.",
