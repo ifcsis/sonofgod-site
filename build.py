@@ -184,6 +184,8 @@ PAPERS = [
 
 
 # ---------------------------------------------------------------- images
+# Off until the images are revised; set True (and restore img/cleansing/) to republish.
+SHOW_CLEANSING_IMAGES = False
 CREDIT = "Images directed by S. Harrison Knudson, made with AI image tools."
 IMAGES = [
     dict(f="teaching-outer-court.jpg", w=1800, h=768,
@@ -358,12 +360,13 @@ cards = "".join(
     f'<a class="card" href="/papers/{p["slug"]}"><span class="tag">{e(p["kind"])}</span>'
     f'<h2>{e(p["title"])}</h2><p class="s">{e(p["sub"])}</p><p>{e(p["description"])}</p>'
     f'<span class="m">{e(p["status"])} · One-page brief</span></a>' for p in PAPERS)
+IMAGES_CARD = ('<a class="card" href="/images"><span class="tag">Images</span><h2>The temple courts</h2><p class="s">The clearing of the temple at its true scale</p><p>Five images of the outer court at Passover: teaching, the sellers leading their animals out, and healing.</p><span class="m">December 2026 · Gallery</span></a>') if SHOW_CLEANSING_IMAGES else ""
 lib_body = f"""<header class="hero prose">
   <p class="eyebrow">Library</p>
   <h1>Current work</h1>
   <p class="lede">One-page briefs of theological and church-and-state work in progress by S. Harrison Knudson, J.D. (Steele Harrison Knudson). Full papers are available on request.</p>
 </header>
-<div class="cards">{cards}<a class="card" href="/papers/temple-mount-in-the-time-of-jesus"><span class="tag">Illustrated study</span><h2>The Temple Mount in the Time of Jesus</h2><p class="s">Herod’s Temple, its courts, crowds and Passover</p><p>The platform, gates, courts and sanctuary from Josephus, the Mishnah and archaeology, with plans, model photographs, size and crowd-capacity comparisons, a Passover lamb count, and the best videos and 3D reconstructions.</p><span class="m">December 2026 · Full illustrated paper</span></a><a class="card" href="/images"><span class="tag">Images</span><h2>The temple courts</h2><p class="s">The clearing of the temple at its true scale</p><p>Five images of the outer court at Passover: teaching, the sellers leading their animals out, and healing.</p><span class="m">December 2026 · Gallery</span></a></div>
+<div class="cards">{cards}<a class="card" href="/papers/temple-mount-in-the-time-of-jesus"><span class="tag">Illustrated study</span><h2>The Temple Mount in the Time of Jesus</h2><p class="s">Herod’s Temple, its courts, crowds and Passover</p><p>The platform, gates, courts and sanctuary from Josephus, the Mishnah and archaeology, with plans, model photographs, size and crowd-capacity comparisons, a Passover lamb count, and the best videos and 3D reconstructions.</p><span class="m">December 2026 · Full illustrated paper</span></a>{IMAGES_CARD}</div>
 <section class="about">
   <h3>About the author</h3>
   <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
@@ -381,7 +384,7 @@ page("/library", "Library — S. Harrison Knudson (Steele Harrison Knudson)",
                                  "url": f"{SITE}/papers/{p['slug']}"} for p in PAPERS]}) + "\n")
 
 # 3. paper briefs
-LEAD = {"one-cleansing-or-two": fig(IMAGES[1], "lead", lazy=False)
+LEAD = {} if not SHOW_CLEANSING_IMAGES else {"one-cleansing-or-two": fig(IMAGES[1], "lead", lazy=False)
         + '<p style="font-size:14px"><a href="/images">More images of the temple courts &rarr;</a></p>'}
 for p in PAPERS:
     secs = "".join(f"<h2>{e(h)}</h2>" + "".join(f"<p>{para}</p>" for para in paras) for h, paras in p["brief"])
@@ -410,7 +413,8 @@ for p in PAPERS:
          "library", body, og_type="article", extra_head=extra)
 
 # 3b. images
-page("/images", "The Temple Courts: Images — S. Harrison Knudson",
+if SHOW_CLEANSING_IMAGES:
+  page("/images", "The Temple Courts: Images — S. Harrison Knudson",
      "Images of the outer court of Herod's temple at Passover: Jesus teaching, the sellers leading their animals out, and the healing of the blind and the lame.",
      "library", f"""<header class="hero prose">
   <p class="eyebrow">Images</p>
@@ -515,7 +519,7 @@ shutil.copy("favicon-src.ico", os.path.join(OUT, "favicon.ico"))
 shutil.copy("apple-touch-icon-src.png", os.path.join(OUT, "apple-touch-icon.png"))
 shutil.copy("d0734324295647ae9605783a50b33ef3.txt", os.path.join(OUT, "d0734324295647ae9605783a50b33ef3.txt"))
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = ["/", "/chart", "/survey", "/glossary", "/library", "/images", "/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS] + [TM_PATH]
+urls = ["/", "/chart", "/survey", "/glossary", "/library"] + (["/images"] if SHOW_CLEANSING_IMAGES else []) + ["/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS] + [TM_PATH]
 open(os.path.join(OUT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
     + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{UPDATED}</lastmod>"
