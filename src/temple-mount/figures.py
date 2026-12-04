@@ -1,7 +1,8 @@
 """Figures for 'The Temple Mount in the Time of Jesus'. Used by build.py.
 
-Every photograph is free-licensed or public domain (Wikimedia Commons).
-Keep the credit fields accurate if an image is swapped.
+Every photograph is free-licensed or public domain (Wikimedia Commons), except the
+AI illustration of the outer court, which was directed by S. Harrison Knudson. Keep the
+credit fields accurate if an image is swapped.
 """
 C = "https://commons.wikimedia.org/wiki/File:"
 PD = ("public domain", None)
@@ -40,6 +41,12 @@ FIGS = {
         cap="Section of the arch that carried the bridge from the Upper City onto the platform, from Charles Wilson’s "
             "survey in <i>The Recovery of Jerusalem</i> (1871).",
         by="Charles Wilson", lic=PD, src=C + "Wilson%27s_Arch,_from_Charles_Wilson%27s_1871_%22Recovery_of_Jerusalem%22_publication_of_the_Ordnance_Survey_of_Jerusalem_01.jpg"),
+    "outer-court-market": dict(w=1800, h=600, title="The outer court at Passover (illustration)",
+        cap="An artistic illustration of the outer court in the days before Passover: money changers with their scales, "
+            "dove sellers, and pens of sheep and oxen, with the Royal Stoa at left and the sanctuary rising above the "
+            "inner courts at right. It is meant to convey the scale of the court and its crowds; the placement of the "
+            "market is conjectural, and it is not a historical reconstruction.",
+        by="Directed by S. Harrison Knudson, made with AI image tools", lic=None, src=None),
     "warning-inscription": dict(w=1600, h=1200, title="The Temple warning inscription",
         cap="The complete Greek notice from the balustrade, found in 1871. Istanbul Archaeology Museums.",
         by="Yong Woo Park", lic=CC0, src=C + "Temple_Warning_Inscription_from_Jerusalem_Istanbul_Archaeology_Museums.jpg"),
