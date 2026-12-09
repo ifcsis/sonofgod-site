@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Trees of Power</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="claude:search" content="An exploratory viewer of genealogical wall charts tracing political ideologies and nations from ancient times to today, with a fifteen-statement survey that places the reader on the same three axes and matches them to the nearest branches. Each tree is drawn as a poster of eras and regions with arrows of descent, shaded on the cividis heat-map scale along a chosen 0 to 100 axis of power, economy or inclusion, with a ranked list beside it and a slider to adjust any branch. Resembles a historical family-tree poster or a denominational chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a scholar's working wall chart, calm and exact.
+   IDEA: the genealogical poster of a denominations chart, one per tree.
+   PICTURE: the tree itself, drawn large; branches take the colours the reader assigns.
+   COLOUR and TYPE: white paper, near-black ink, ultramarine for controls; Spectral titles, Inter labels.
+   LAYOUT: tabs across the top, poster below, colour key beside it, a sheet for the selected branch. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5a66,#a3a1b3);--line:light-dark(#d9d7de,#2b2c3d);--node:light-dark(#f1f0f4,#1b1c2b);--edge:light-dark(#8a8794,#6f6d82);--acc:light-dark(#1d2bd8,#8f99ff);--card:light-dark(#fafafb,#141522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:24px max(4vw,16px) 0}
+.top h1{font-size:clamp(30px,4vw,46px)}
+.top p{margin:8px 0 0;color:var(--mute);max-width:72ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:18px max(4vw,16px) 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:1px solid var(--line);border-bottom:0;background:var(--card);padding:10px 16px;border-radius:10px 10px 0 0;min-height:44px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600;border-color:var(--line);position:relative;top:1px}
+</style>
+<style>
+.lab{margin:14px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);max-width:880px;font-size:15px}
+.lab b{font-family:Spectral,Georgia,serif;font-size:17px}
+.lab ul{margin:8px 0 0;padding-left:20px}.lab li{margin:4px 0}
+.lab a{color:var(--acc)}
+.ramp{display:inline-flex;vertical-align:middle;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin:0 4px}
+.ramp i{width:22px;height:12px;display:block}
+</style>
+<header class="top">
+  <h1>Family Trees of Power</h1>
+  <p>Can the spectrum method measure governments? An experiment from the Lab at sonofgod.love: ideas and nations traced from their origins to today and placed, one axis at a time, on power, economy, and who counts as us.</p>
+  <div class="lab" role="note"><b>Method and limits</b>
+    <ul>
+      <li>The method comes from the <a href="https://sonofgod.love/chart">chart of Christian traditions</a>: each branch gets a score from 0 to 100 on each axis, and the survey matches readers to the nearest branches.</li>
+      <li>Every score is a first-draft judgment by one author, S. Harrison Knudson. This is a work in progress and an exploratory tool, not a validated measurement; dates and lines of descent are simplified and will be revised.</li>
+      <li><b style="font-size:inherit;font-family:inherit">Colours follow the cividis scale</b><span class="ramp" aria-hidden="true"><i style="background:#fee838"></i><i style="background:#bcaf6f"></i><i style="background:#7c7b78"></i><i style="background:#414d6b"></i><i style="background:#00224e"></i></span>, a scientific heat-map scale designed to be read by people with colour-vision deficiency and to keep its order when printed in grey (Nuñez, Anderton &amp; Renslow, <i>PLOS ONE</i>, 2018). It was chosen so that no colour stands for any party, nation or movement. Yellow is the low end and deep blue the high end of whichever axis is selected; higher is not better.</li>
+      <li>Corrections and challenges are welcome: steele@sonofgod.love.</li>
+    </ul>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;padding:20px max(4vw,16px) 40px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.poster h2{font-size:clamp(24px,2.6vw,34px)}
+.poster .sub{color:var(--mute);margin:6px 0 14px;max-width:80ch}
+.zoom{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.zoom button,.key button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:40px}
+.zoom button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.canvas{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.canvas svg{display:block}
+.canvas.fit svg{width:100%;height:auto}
+svg text{font-family:Inter,system-ui,sans-serif}
+.n rect{stroke:var(--line);stroke-width:1.2;cursor:pointer}
+.n:hover rect{stroke:var(--acc)}
+.n.sel rect{stroke:var(--acc);stroke-width:3}
+.n text{font-size:13px;fill:var(--ink);pointer-events:none}
+.n.dark text{fill:#fff}
+.era{font-size:13px;fill:var(--mute);font-weight:600}
+.col{font-size:12.5px;fill:var(--ink);font-weight:600}
+.band{fill:light-dark(#f7f7f9,#11121d)}
+.e{fill:none;stroke:var(--edge);stroke-width:1.4}
+.e.d{stroke-dasharray:5 4}
+.th{font-family:Spectral,Georgia,serif;font-weight:600;font-size:24px;margin:26px 16px 2px}
+.ts{margin:0 16px 10px;color:var(--mute);font-size:15px;max-width:80ch}
+.canvas svg+h3{border-top:1px solid var(--line);padding-top:22px}
+.wrap.sv{grid-template-columns:minmax(0,1fr)}.wrap.sv .poster,.wrap.sv .key{display:none}
+.survey{max-width:860px}
+.survey h2{font-size:clamp(26px,3vw,36px)}
+.survey .lead{color:var(--mute);margin:8px 0 18px;max-width:70ch}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q p{margin:0 0 10px;font-size:17px}
+.q .num{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:6px}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lik label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;cursor:pointer;background:var(--card);line-height:1.2}
+.lik input{position:absolute;opacity:0;pointer-events:none}
+.lik input:checked+span{font-weight:600}
+.lik label:has(input:checked){border-color:var(--acc);color:var(--acc)}
+.lik label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.res{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.res h3{margin:0 0 12px;font-family:Spectral,Georgia,serif;font-size:22px}
+.bar{margin:12px 0}.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.bar .tr{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--node),var(--ink));margin:6px 0}
+.bar .dot{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--bg);transform:translate(-50%,-50%)}
+.bar b{font-size:14px}
+.near{list-style:none;padding:0;margin:8px 0 0}.near li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.near small{color:var(--mute)}
+.res .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.res .row button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:44px}
+.res .row button.pri{border-color:var(--acc);color:var(--acc);font-weight:600}
+@media(max-width:600px){.lik{grid-template-columns:minmax(0,1fr)}.lik label{justify-content:flex-start}}
+</style>
+<main class="wrap" id="wrap">
+  <section class="poster" aria-live="polite">
+    <h2 id="ptitle"></h2>
+    <p class="sub" id="psub"></p>
+    <div class="zoom">
+      <button id="fit" aria-pressed="true">Fit to width</button>
+      <button id="full" aria-pressed="false">Actual size</button>
+      <span style="color:var(--mute);font-size:14px">Dashed arrows: conquest, graft or influence rather than direct descent.</span>
+    </div>
+    <div class="canvas fit" id="canvas"></div>
+  </section>
+  <section class="survey" id="survey" hidden></section>
+
+<style>
+.key{display:flex;flex-direction:column;gap:12px}
+.key h3{margin:0;font-size:15px}
+.axes{display:flex;flex-direction:column;gap:6px}
+.axes button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px}
+.axes button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.grad{height:14px;border-radius:7px;border:1px solid var(--line);background:linear-gradient(90deg,var(--node),var(--ink))}
+.poles{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.rank{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.rank li:last-child{border-bottom:0}
+.rank b{font-variant-numeric:tabular-nums;text-align:right}
+.note{font-size:13px;color:var(--mute);margin:0}
+.msg{font-size:13px;color:var(--acc);min-height:1.2em;margin:0}
+.key>button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:40px}
+</style>
+  <aside class="key" aria-label="Spectrum">
+    <h3>Shade the tree by</h3>
+    <div class="axes" id="axes"></div>
+    <h3>Colour scale</h3>
+    <div class="axes" id="pals"></div>
+    <div class="grad" id="grad" aria-hidden="true"></div>
+    <div class="poles"><span id="lo"></span><span id="hi"></span></div>
+    <h3>Ranked on this axis (trees in view)</h3>
+    <ol class="rank" id="rank"></ol>
+    <p class="note">Cividis heat map: yellow is low, deep blue is high, on the selected axis. No colour stands for any movement. Scores 0 to 100 are a first draft. Adjustments are kept in this browser only; use Copy to send them to me so the trees can be updated.</p>
+    <button id="copy">Copy my adjusted scores</button>
+    <button id="reset">Reset the trees in view to the draft</button>
+    <p class="msg" id="msg"></p>
+  </aside>
+</main>
+
+<style>
+.sheet{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 16px;display:none;z-index:5}
+.sheet.on{display:block}
+.sheet b{font-family:Spectral,Georgia,serif;font-size:19px;font-weight:600}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:12px;align-items:center;margin-top:12px}
+.sl input{width:100%;accent-color:var(--acc);height:32px}
+.sl output{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.sp{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.sheet .rs{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;min-height:40px;margin-top:8px}
+.close{float:right;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);min-height:40px;min-width:40px}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-label="Adjust score">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <b id="sname"></b>
+  <div class="sl"><input type="range" id="slide" min="0" max="100" step="5" aria-label="Score"><output id="sval"></output></div>
+  <div class="sp"><span id="slo"></span><span id="shi"></span></div>
+  <button class="rs" id="sreset">Back to draft score</button>
+</div>
+
+<script>
+{
+const T=[];
+function tree(id,title,sub,cols,rows,nodes,edges){T.push({id,title,sub,cols,rows,nodes:nodes.map(a=>({id:a[0],r:a[1],c:a[2],t:a[3],o:!!a[4]})),edges:edges.map(a=>({a:a[0],b:a[1],d:!!a[2]}))})}
+
+tree("ideologies","Family Tree of Political Ideologies","Each row is an era and each arrow a line of descent. Leninism, Stalinism and fascism come from opposite ends of left and right, yet split from their parents on the same question: rights and violence.",
+["Church & covenant","Crown & tradition","Limited government","Assemblies & republics","Nordic & social democratic","Marxist","Nation"],
+["Prehistory","Ancient|3000 BC – AD 500","Medieval|500–1500","Early modern|1500–1775","Age of revolution|1775–1815","19th century","1890s–1930s","1930s–1970s","1970s–today"],
+[[12,0,3,"Tribal & kinship rule|(prehistory)"],[13,1,0,"Priesthood & temple|authority"],[14,1,1,"Monarchy & empire|(Egypt, Persia;|Rome after 27 BC)"],[15,1,2,"Roman Republic|(509–27 BC): the ideal"],[16,1,3,"Assemblies (Athens|508 BC; Germanic thing)"],
+[17,2,0,"Papal & church|authority"],[18,2,1,"Feudal monarchy"],[19,2,2,"Magna Carta (1215):|the limited crown"],[20,2,3,"City-republics & leagues|(Lombard 1167; Hanse)"],[21,2,4,"Nordic things &|Icelandic Althing (930)"],
+[22,3,0,"Reformation & covenant|(Althusius 1603)"],[23,3,1,"Absolute monarchy|(Bodin 1576; Hobbes 1651)"],[24,3,2,"Constitutional|monarchy (1688)"],[25,3,3,"Republicanism &|Commonwealthmen"],[26,3,4,"Nordic crown states:|absolutism + old assemblies"],
+[27,4,0,"American federal|republic (1776–1791)"],[28,4,1,"Conservatism|(Burke 1790)"],[29,4,2,"Liberalism|(Locke 1689 → 1789)"],[30,4,3,"Radical republic|(France 1789–94)"],[31,4,6,"Nationalism|(Herder; the nation, 1789)"],
+[32,5,0,"Catholic social teaching|(Rerum Novarum 1891)"],[33,5,2,"Classical liberalism|(Smith, Mill)"],[34,5,3,"Anarchism|(Proudhon 1840)"],[35,5,4,"Early socialism|(Owen, Leroux, 1820s–30s)"],[36,5,5,"Marxism|(Manifesto 1848)"],[37,5,6,"Unification nationalism|(Italy 1861; Germany 1871)"],
+[38,6,2,"Austrian school &|ordoliberals (1920s–30s)"],[39,6,3,"Social liberalism|(New Liberalism, 1900s)"],[40,6,4,"Social democracy|(Bernstein 1899)"],[41,6,5,"Leninism|(1903; 1917)",1],[42,6,6,"Fascism & Nazism|(1919–45)",1],
+[43,7,0,"Christian democracy &|social market (1940s)"],[44,7,1,"US fusionism|(1955)"],[45,7,2,"Neoliberalism|(Chicago; 1970s–80s)"],[46,7,3,"Libertarianism|(1950s–70s)"],[47,7,4,"Market social democracy|(folkhemmet; Godesberg 1959)"],[48,7,5,"Stalinism & Maoism|(1924; 1949)",1],
+[49,8,1,"Neoconservatism|(1970s)"],[50,8,4,"Democratic socialism|(DSA, 1982)"],[51,8,5,"Eurocommunism (1970s):|break with Moscow"],[52,8,6,"National populism|(2010s)"]],
+[[12,13],[12,14],[12,15],[12,16],[13,17],[14,18],[18,19],[16,20],[16,21],[17,22],[18,23],[19,24],[20,25],[21,26],[22,27],[25,27,1],[23,28],[24,29],[25,30],[30,31],[17,32],[29,33],[30,34],[30,35],[35,36],[31,37],[33,38],[33,39],[36,40],[36,41],[37,42],[32,43],[38,43,1],[28,44],[38,45],[38,46],[40,47],[26,47,1],[41,48],[44,49],[47,50],[48,51],[37,52,1],[15,14],[15,20,1]]);
+
+tree("nations","Family Tree of Nations","States, not ideas: each column follows one region from Rome to today. Watch the reversions: Rome, England, France and Spain each moved from republic back to one-man rule, while the Nordic crowns moved toward constraint.",
+["Britain","United States","France","Iberia & Latin America","Rome & Italy","German lands","Scandinavia","Russia","Byzantium & Turkey"],
+["Ancient|to 27 BC","Rome|27 BC – 476","Early medieval|476–1000","High medieval|1000–1500","Early modern|1500–1775","Age of revolution|1775–1815","1815–1914","1914–1945","1945–today"],
+[[109,0,4,"Roman Republic|(509 BC)"],[110,1,4,"Roman Empire|(27 BC)"],[111,1,8,"Eastern Empire /|Byzantium (395)"],
+[112,2,0,"Anglo-Saxon kingdoms|→ England (927)"],[113,2,2,"Frankish kingdom|(481)"],[114,2,3,"Visigothic Spain;|al-Andalus (711)"],[115,2,4,"Papal States &|Lombard Italy"],[116,2,5,"Holy Roman Empire|(800 / 962)"],[117,2,6,"Viking-age kingdoms:|Denmark, Norway, Sweden"],[118,2,7,"Kievan Rus'|(882)"],
+[119,3,0,"Kingdom of England|(Magna Carta 1215)"],[120,3,2,"Kingdom of France|(987)"],[121,3,3,"Castile + Aragon|→ Spain (1479)"],[122,3,4,"City-republics:|Venice, Florence"],[123,3,5,"HRE; Swiss|Confederacy (1291)"],[124,3,6,"Kalmar Union|(1397–1523)"],[125,3,7,"Grand Duchy|of Moscow"],[126,3,8,"Ottoman Empire (1299);|takes Constantinople 1453"],
+[127,4,0,"Commonwealth (1649–60)|→ Restoration (1660)"],[128,4,1,"Thirteen Colonies"],[129,4,2,"Absolute monarchy|(Louis XIV)"],[130,4,3,"Spanish & Portuguese|empires"],[131,4,4,"Venice (to 1797) &|Italian states"],[132,4,5,"Prussia, Austria;|Dutch Republic (1579)"],[133,4,6,"Sweden; Denmark–Norway|(absolutism 1660)"],[134,4,7,"Tsardom → Russian|Empire (1547; 1721)"],
+[135,5,0,"Great Britain (1707):|constitutional monarchy"],[136,5,1,"United States (1776;|Constitution 1789)"],[137,5,2,"First Republic (1792)|→ Napoleon's Empire (1804)"],[138,5,3,"Latin American|republics (1810–25)"],[139,5,5,"HRE dissolved (1806);|Rhine Confederation"],[140,5,6,"Norway's constitution|(1814)"],
+[141,6,0,"United Kingdom:|parliamentary monarchy"],[142,6,2,"Republic 1848 → Empire|1852 → Republic 1870"],[143,6,3,"Spain: First Republic|(1873–74) → Restoration"],[144,6,4,"Kingdom of Italy|(1861)"],[145,6,5,"German Confederation|(1815) → Empire (1871)"],[146,6,6,"Sweden–Norway union|(1814–1905)"],[147,6,8,"Ottoman decline|(to 1922)"],
+[148,7,2,"Third Republic →|Vichy (1940–44)"],[149,7,3,"Republic (1931–39) →|Franco (1939–75): mass|graves, forced labor",1],[150,7,4,"Fascist Italy|(1922–43)",1],[151,7,5,"Weimar (1919) → Nazi|Germany (1933–45)",1],[152,7,6,"Nordic welfare kingdoms|(folkhemmet, 1928)"],[153,7,7,"Soviet Union|(1917–91)",1],[154,7,8,"Republic of Turkey|(1923)"],
+[155,8,2,"Fourth & Fifth|Republics (1946; 1958)"],[156,8,3,"Crown restored (1975);|democracy (1978)"],[157,8,4,"Italian Republic|(1946)"],[158,8,5,"Basic Law (1949);|reunified (1990)"],[159,8,6,"Constitutional kingdoms:|Sweden, Denmark, Norway"],[160,8,7,"Russian Federation|(1991)"]],
+[[109,110],[110,111],[110,112],[110,113],[110,114],[110,115],[110,116,1],[111,118,1],[112,119],[113,120],[114,121],[115,122],[116,123],[117,124],[118,125],[111,126],[119,127],[119,128],[120,129],[121,130],[122,131],[123,132],[124,133],[125,134],[127,135],[128,136],[129,137],[130,138],[130,143],[132,139],[133,140],[135,141],[137,142],[131,144],[139,145],[140,146],[126,147],[142,148],[143,149],[144,150],[145,151],[146,152],[134,153],[147,154],[148,155],[149,156],[150,157],[151,158],[152,159],[153,160]]);
+
+tree("asia","Family Tree of Asia: South, Southeast & East","China's long dynastic cycle, Korea's split in 1945, and two states that ended in constitutional democracy: Japan after 1947 and South Korea after 1987.",
+["India & South Asia","Southeast Asia","China","Korea","Japan","Steppe & Taiwan"],
+["Ancient|to 200 BC","Classical|200 BC – 600","Medieval|600–1200","1200–1600","1600–1850","1850–1945","1945–1975","1975–today"],
+[[236,0,0,"Vedic kingdoms →|Maurya Empire (322 BC)"],[237,0,2,"Zhou dynasty →|Qin unifies (221 BC)"],[238,0,3,"Gojoseon|(ancient Korea)"],[239,0,4,"Yayoi Japan"],[240,0,5,"Xiongnu confederation|(209 BC)"],
+[241,1,0,"Gupta Empire|(320–550)"],[242,1,1,"Funan & early|Indic kingdoms"],[243,1,2,"Han dynasty|(206 BC – AD 220)"],[244,1,3,"Three Kingdoms|of Korea"],[245,1,4,"Yamato state|(c. 250–710)"],
+[246,2,0,"Regional kingdoms|(Chola, Rajput)"],[247,2,1,"Angkor (Khmer),|Srivijaya, Pagan"],[248,2,2,"Sui, Tang & Song|(581–1279)"],[249,2,3,"Unified Silla →|Goryeo (918)"],[250,2,4,"Heian court →|Kamakura shogunate (1185)"],[251,2,5,"Mongol Empire|(1206)"],
+[252,3,0,"Delhi Sultanate (1206)|→ Mughal Empire (1526)"],[253,3,1,"Ayutthaya, Majapahit,|Đại Việt"],[254,3,2,"Yuan (Mongol, 1271)|→ Ming (1368)"],[255,3,3,"Joseon|(1392–1897)"],[256,3,4,"Ashikaga & warring|states → unification"],
+[257,4,0,"Mughal decline →|East India Company"],[258,4,1,"Colonial rule: Dutch,|Spanish, British, French"],[259,4,2,"Qing dynasty|(1644–1912)"],[260,4,4,"Tokugawa shogunate|(1603–1868)"],
+[261,5,0,"British Raj|(1858–1947)"],[262,5,1,"Siam (Thailand):|never colonized"],[263,5,2,"Republic of China|(1912)"],[264,5,3,"Korean Empire (1897)|→ Japanese rule (1910)"],[265,5,4,"Meiji Japan (1868) →|militarist empire (1931–45)",1],
+[266,6,0,"India & Pakistan (1947);|Bangladesh (1971)"],[267,6,1,"Independence: Indonesia,|Vietnam, Burma, others"],[268,6,2,"Mao's PRC (1949): famine,|Cultural Revolution",1],[269,6,3,"Korea divided|(1945–48)"],[270,6,4,"Japan: postwar|constitution (1947)"],[271,6,5,"Taiwan: ROC (1949);|democracy (1996)"],
+[272,7,0,"Indian republic (1950);|Pakistan's coups"],[273,7,1,"Khmer Rouge Cambodia|(1975–79)",1],[274,7,2,"Reform era (1978–):|one-party state"],[275,7,3,"North Korea|(DPRK)",1],[276,7,4,"South Korea:|democracy (1987)"]],
+[[236,241],[241,246],[246,252],[252,257],[257,261],[261,266],[266,272],[242,247],[247,253],[253,258],[253,262],[258,267],[267,273],[237,243],[243,248],[248,254],[251,254,1],[254,259],[259,263],[263,268],[263,271],[268,274],[238,244],[244,249],[249,255],[255,264],[264,269],[269,275],[269,276],[239,245],[245,250],[250,256],[256,260],[260,265],[265,270],[240,251,1]]);
+
+tree("mena","Family Tree of the Middle East, North Africa & Central Asia","From Rome, Carthage and the first caliphs to today. Watch the swing between religious and secular rule: caliphates, Ottoman reform, secular republics in Turkey and Egypt, and the Islamic Republic in Iran.",
+["Arabia & the Gulf","Levant & Iraq","Egypt","Anatolia","Persia / Iran","Central Asia","Afghanistan","North Africa (Maghreb)"],
+["Ancient|to 610","Rise of Islam|610–750","Caliphates|750–1250","Mongols & after|1250–1500","Gunpowder empires|1500–1800","1800–1918","1918–1979","1979–today"],
+[[330,0,0,"Arabian kingdoms|(Saba, Nabataea)"],[331,0,1,"Mesopotamia: Assyria,|Babylon"],[332,0,2,"Pharaonic Egypt →|Roman Egypt"],[333,0,3,"Byzantine Anatolia"],[334,0,4,"Achaemenid Persia|(550 BC) → Sasanians"],[335,0,5,"Sogdiana, Bactria:|silk-road cities"],[431,0,7,"Carthage →|Roman Africa"],
+[336,1,0,"Medina (622) →|Rashidun caliphs (632)"],[337,1,1,"Umayyad caliphate|(Damascus, 661)"],[437,1,7,"Arab conquest of the|Maghreb (647–709)"],
+[338,2,1,"Abbasid caliphate|(Baghdad, 750–1258)"],[339,2,2,"Fatimids (909) →|Ayyubids (Saladin)"],[340,2,3,"Seljuks (Manzikert 1071)|→ Sultanate of Rum"],[341,2,4,"Persian dynasties|under the caliphs"],[342,2,5,"Samanids &|Turkic khanates"],[343,2,6,"Ghaznavids (977)|→ Ghurids"],[444,2,7,"Almoravids & Almohads|(Berber empires)"],
+[344,3,1,"Mongol sack of Baghdad|(1258): Ilkhanate"],[345,3,2,"Mamluk sultanate|(1250–1517)"],[346,3,3,"Ottoman beylik (1299)|→ Constantinople 1453"],[347,3,5,"Chagatai khanate|→ Timur (1370)"],[451,3,7,"Marinids, Hafsids,|Zayyanids"],
+[348,4,0,"Ottoman Hejaz; first|Saudi state (1744)"],[349,4,2,"Ottoman Egypt|(1517)"],[350,4,3,"Ottoman Empire at its|height (Suleiman)"],[351,4,4,"Safavid Persia (1501):|Shi'a state religion"],[352,4,5,"Khanates of Bukhara,|Khiva, Kokand"],[353,4,6,"Durrani Empire (1747):|Afghanistan"],[458,4,7,"Ottoman regencies;|Morocco independent"],
+[354,5,0,"Gulf sheikhdoms under|British treaties"],[355,5,1,"Ottoman provinces:|Syria, Iraq"],[356,5,2,"Muhammad Ali's Egypt|→ British control (1882)"],[357,5,3,"Tanzimat reforms →|Young Turks (1908)"],[358,5,4,"Qajar Persia;|constitution (1906)"],[359,5,5,"Russian conquest|(1860s–80s)"],[360,5,6,"Afghanistan: buffer|state (Great Game)"],[465,5,7,"French Algeria (1830),|Tunisia; Italian Libya"],
+[361,6,0,"Saudi Arabia (1932);|Gulf states (1961–71)"],[362,6,1,"Mandates → Syria, Iraq,|Lebanon, Jordan, Israel"],[363,6,2,"Kingdom (1922) →|Nasser's republic (1952)"],[364,6,3,"Republic of Turkey|(1923)"],[365,6,4,"Pahlavi monarchy|(1925–79)"],[366,6,5,"Soviet republics|(1924–91)",1],[367,6,6,"Kingdom → republic|(1973)"],[506,6,7,"Independence: Libya|(1951) → Algeria (1962)"],
+[368,7,0,"Gulf monarchies:|absolute & constitutional"],[369,7,1,"Ba'athist Iraq & Syria:|Anfal, prison killings",1],[370,7,2,"Military-backed|republic; 2011 uprising"],[371,7,3,"Turkish republic: coups,|then elected governments"],[372,7,4,"Islamic Republic (1979):|1988 prison executions",1],[373,7,5,"Independent republics|(1991): the five 'stans'"],[374,7,6,"Soviet war (1979–89);|Taliban (1996; 2021)",1],[507,7,7,"Arab Spring (2011):|Tunisia, Libya"]],
+[[330,336],[336,337],[331,337],[337,338],[338,344],[336,348],[348,354],[354,361],[361,368],[332,339],[337,339,1],[339,345],[345,349],[346,349,1],[349,356],[356,363],[363,370],[333,340],[340,346],[346,350],[350,355],[350,357],[357,364],[364,371],[355,362],[362,369],[334,341],[341,351],[351,358],[358,365],[365,372],[335,342],[342,347],[347,352],[352,359],[359,366],[366,373],[343,353],[353,360],[360,367],[367,374],[431,437],[437,444],[444,451],[451,458],[458,465],[465,506],[506,507],[337,437,1]]);
+
+tree("africa","Family Tree of Sub-Saharan Africa","States before, during and after colonial rule. North Africa, part of the story of Rome, Carthage and the caliphates, is on the Middle East & North Africa tree.",
+["Nile: Nubia & Sudan","Horn of Africa","West Africa","Central Africa","East Africa & Great Lakes","Southern Africa"],
+["Ancient|to 700","700–1500","1500–1880","Colonial era|1880–1960","Independence|1956–1990","1990–today"],
+[[432,0,0,"Kush & Meroë|(Nubia)"],[433,0,1,"Aksum (c. 100):|Christian by the 330s"],[434,0,2,"Early West African|towns (Jenne-jeno)"],[435,0,4,"Early coastal|trade towns"],[436,0,5,"Bantu migrations;|Khoisan peoples"],
+[438,1,0,"Christian Nubian|kingdoms (Makuria)"],[439,1,1,"Zagwe → Solomonic|Ethiopia (1270)"],[440,1,2,"Ghana → Mali (1235)|→ Songhai"],[441,1,3,"Kingdom of Kongo|(c. 1390)"],[442,1,4,"Kilwa & the Swahili|city-states"],[443,1,5,"Great Zimbabwe|(c. 1100–1450)"],
+[445,2,0,"Funj sultanate →|Egyptian Sudan (1821)"],[446,2,1,"Ethiopian empire|(Tewodros, 1855)"],[447,2,2,"Slave-trade era:|Asante, Oyo, Sokoto"],[448,2,3,"Kongo decline;|slave-trade states"],[449,2,4,"Omani Zanzibar;|Buganda kingdom"],[450,2,5,"Zulu kingdom; Cape|Colony; Boer republics"],
+[452,3,0,"Mahdist state (1885) →|Anglo-Egyptian Sudan"],[453,3,1,"Adwa (1896) defeats Italy;|occupied 1936–41"],[454,3,2,"British & French|West Africa"],[455,3,3,"Congo Free State|(1885): forced labor",1],[456,3,4,"British East Africa;|Belgian Rwanda"],[457,3,5,"Union of South Africa|(1910)"],
+[459,4,0,"Sudan (1956):|civil wars"],[460,4,1,"Derg (1974):|Red Terror",1],[461,4,2,"Ghana (1957), Nigeria|(1960): coups"],[462,4,3,"Congo (1960) →|Mobutu (1965)"],[463,4,4,"Uganda under Idi Amin|(1971–79)",1],[464,4,5,"Apartheid state|(1948–94)",1],
+[466,5,0,"South Sudan (2011);|war since 2023"],[467,5,1,"Ethiopia; Eritrea (1993):|indefinite conscription"],[468,5,2,"Elected governments|& Sahel juntas (2020s)"],[469,5,3,"DR Congo wars|(1996–)"],[470,5,4,"Rwandan genocide|(1994)",1],[471,5,5,"South Africa:|democracy (1994)"]],
+[[432,438],[438,445],[445,452],[452,459],[459,466],[433,439],[439,446],[446,453],[453,460],[460,467],[434,440],[440,447],[447,454],[454,461],[461,468],[441,448],[448,455],[455,462],[462,469],[435,442],[442,449],[449,456],[456,463],[456,470],[436,443],[443,450],[450,457],[457,464],[464,471]]);
+
+const AX=[{id:"y",name:"Power: constrained or above the law",lo:"Constrained by law",hi:"Above the law"},{id:"x",name:"Economy: market or state",lo:"Market & private property",hi:"State ownership & command"},{id:"z",name:"Who counts as us: inclusion or exclusion",lo:"Inclusive: anyone under the law can belong",hi:"Exclusive: by birth, blood, faith or class"}];
+const SC={12:[50,50,85],13:[70,55,70],14:[85,65,65],15:[35,40,60],16:[30,40,70],17:[70,50,70],18:[70,50,75],19:[45,45,70],20:[35,25,65],21:[30,40,70],22:[40,40,65],23:[85,65,60],24:[30,40,55],25:[20,35,45],26:[60,60,60],27:[15,25,55],28:[40,40,55],29:[15,25,35],30:[70,55,45],31:[50,50,70],32:[35,50,45],33:[10,15,30],34:[5,60,25],35:[30,75,35],36:[55,90,55],37:[55,55,70],38:[15,15,25],39:[15,45,25],40:[20,65,30],41:[95,95,80],42:[100,65,100],43:[20,45,40],44:[25,20,45],45:[20,10,20],46:[5,5,15],47:[15,55,45],48:[100,100,85],49:[35,25,40],50:[25,80,20],51:[40,80,40],52:[55,45,80],
+109:[35,40,60],110:[85,60,50],111:[80,65,55],112:[60,45,70],113:[70,50,70],114:[65,50,70],115:[65,45,65],116:[60,45,60],117:[55,40,75],118:[65,50,70],119:[50,45,65],120:[65,50,65],121:[70,55,85],122:[35,25,60],123:[40,35,55],124:[55,45,60],125:[80,60,70],126:[85,65,60],127:[70,45,70],128:[35,30,70],129:[85,65,70],130:[80,65,85],131:[45,35,60],132:[70,60,50],133:[75,60,70],134:[90,70,75],135:[30,30,55],136:[15,20,55],137:[80,55,45],138:[55,45,55],139:[65,50,55],140:[25,40,40],141:[15,30,40],142:[60,45,50],143:[55,45,55],144:[45,40,55],145:[60,50,65],146:[30,40,45],147:[75,55,70],148:[70,50,80],149:[90,60,85],150:[95,65,80],151:[100,70,100],152:[15,55,50],153:[100,100,85],154:[60,60,70],155:[20,50,40],156:[20,45,30],157:[20,45,35],158:[15,45,35],159:[10,50,45],160:[75,45,65],
+236:[75,60,80],237:[85,70,70],238:[65,50,70],239:[55,40,70],240:[65,45,70],241:[65,50,75],242:[65,50,65],243:[80,65,60],244:[70,50,70],245:[70,50,75],246:[70,50,75],247:[75,55,70],248:[75,60,55],249:[70,55,75],250:[70,50,75],251:[90,55,55],252:[80,60,65],253:[75,55,70],254:[85,65,70],255:[75,60,80],256:[70,50,75],257:[65,50,65],258:[80,60,80],259:[85,65,70],260:[80,60,90],261:[70,55,80],262:[65,50,65],263:[65,55,55],264:[80,60,85],265:[90,65,90],266:[35,60,55],267:[60,60,60],268:[100,100,80],269:[70,60,70],270:[15,40,55],271:[25,40,50],272:[35,55,50],273:[100,100,100],274:[85,60,70],275:[100,100,95],276:[20,35,50],
+330:[60,45,70],331:[85,65,70],332:[85,70,70],333:[75,60,65],334:[80,60,45],335:[50,35,55],431:[50,40,65],336:[60,50,60],337:[80,60,70],437:[75,55,70],338:[80,60,55],339:[75,55,60],340:[75,55,65],341:[75,55,60],342:[70,50,60],343:[75,55,70],444:[75,55,75],344:[90,60,70],345:[80,60,75],346:[80,60,60],347:[90,55,70],451:[70,50,65],348:[70,50,75],349:[80,60,65],350:[85,65,55],351:[85,65,75],352:[80,55,70],353:[75,50,75],458:[70,50,65],354:[65,45,75],355:[75,55,60],356:[75,60,60],357:[65,55,50],358:[65,50,60],359:[85,60,75],360:[70,50,75],465:[80,55,85],361:[75,60,85],362:[65,55,65],363:[75,75,70],364:[55,55,75],365:[80,60,65],366:[100,100,75],367:[65,55,70],506:[65,60,70],368:[75,55,85],369:[100,80,90],370:[75,60,65],371:[50,45,70],372:[90,65,85],373:[70,55,70],374:[95,50,95],507:[60,50,55],
+432:[80,60,70],433:[75,55,65],434:[50,40,60],435:[50,30,50],436:[45,40,65],438:[70,50,70],439:[75,55,75],440:[75,50,65],441:[75,55,70],442:[55,30,50],443:[70,50,70],445:[75,55,70],446:[80,55,70],447:[80,50,85],448:[80,50,80],449:[75,45,75],450:[80,50,80],452:[85,55,80],453:[70,50,65],454:[75,55,85],455:[100,80,95],456:[75,55,85],457:[65,45,90],459:[70,55,75],460:[100,95,80],461:[60,55,60],462:[85,60,70],463:[100,60,95],464:[90,50,100],466:[70,50,75],467:[80,70,80],468:[55,50,60],469:[80,50,70],470:[100,50,100],471:[25,45,30]};
+const KEY="semper-family-trees-v2";
+const PAL={scale:{name:"Heat map (cividis)",steps:["#fee838","#bcaf6f","#7c7b78","#414d6b","#00224e"]},ink:{name:"Grey",steps:null}};
+function fillOf(v){const i=Math.min(4,Math.floor(v/20)),p=PAL[S.pal]||PAL.scale;
+  if(!p.steps){const pc=[5,22,46,70,90][i];return{bg:`color-mix(in oklab, var(--ink) ${pc}%, var(--node))`,tx:i>=2?"var(--bg)":"var(--ink)"}}
+  return{bg:p.steps[i],tx:i>=3?"#ffffff":"#14110f"}}
+let S={ov:{},ax:"y",pal:"scale"};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.ov)S=v}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const $=id=>document.getElementById(id);
+let cur=T[0],sel=null;
+const ALL={id:"all",title:"All trees",sub:"Every tree on one page, shaded on the same axis. Scroll down through ideologies, nations, Asia, the Middle East & North Africa, and Sub-Saharan Africa.",all:true};
+const NODE={};T.forEach(t=>t.nodes.forEach(n=>NODE[n.id]={t,n}));
+const SURV={id:"survey",title:"Where do you stand?",sub:"",survey:true};
+const shown=()=>cur.all||cur.survey?T:[cur];
+const SV=[
+{id:"y1",ax:"y",t:"A leader with a clear mandate should be able to set aside the courts when they stand in the way."},
+{id:"x1",ax:"x",t:"Major industries such as energy, banking and transport should be owned by the state."},
+{id:"z1",ax:"z",r:1,t:"Citizenship should be open to anyone who lives here lawfully and accepts our laws."},
+{id:"y2",ax:"y",r:1,t:"Every official, including the head of state, must answer to the same laws as everyone else."},
+{id:"x2",ax:"x",r:1,t:"Private property is a right the state must protect, not a privilege it grants."},
+{id:"z2",ax:"z",t:"A nation is, above all, a people of shared ancestry."},
+{id:"y3",ax:"y",t:"In an emergency, the government may suspend elections or the press until order is restored."},
+{id:"x3",ax:"x",t:"Prices and wages are better set by planners than by markets."},
+{id:"z3",ax:"z",t:"Some people should be barred from public life because of their class, faith or origin."},
+{id:"y4",ax:"y",r:1,t:"Political violence is never justified against a government that can be voted out."},
+{id:"x4",ax:"x",r:1,t:"Competition between private firms usually serves people better than a single public provider."},
+{id:"z4",ax:"z",r:1,t:"Newcomers who follow the law deserve the same rights as those born here."},
+{id:"y5",ax:"y",t:"The state may require citizens to profess a religion, or to renounce one."},
+{id:"x5",ax:"x",t:"The state, not the market, should decide what gets built and produced."},
+{id:"z5",ax:"z",t:"A welfare state should serve its own citizens before newcomers."}];
+const LIK=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+function me(){S.me=S.me||{};return S.me}
+function res(){const r={},m=me();["y","x","z"].forEach(a=>{const vs=SV.filter(q=>q.ax===a&&m[q.id]!=null).map(q=>q.r?100-m[q.id]:m[q.id]);r[a]=vs.length?Math.round(vs.reduce((p,c)=>p+c,0)/vs.length):null});return r}
+function hasRes(){const r=res();return r.y!=null||r.x!=null||r.z!=null}
+function scoreOn(t,n,i){const o=(S.ov[t.id]||{})[n.id];if(o&&o[i]!=null)return o[i];const d=SC[n.id];return d?d[i]:50}
+function align(t,n){const r=res(),ks=["y","x","z"];let s=0,c=0;ks.forEach((k,i)=>{if(r[k]!=null){s+=Math.abs(r[k]-scoreOn(t,n,i));c++}});return c?Math.round(100-s/c):null}
+const MEAX={id:"me",name:"Distance from my survey answers",lo:"Closest to me",hi:"Farthest from me"};
+const AXV=()=>hasRes()?[...AX,MEAX]:AX;
+const ai=()=>({y:0,x:1,z:2})[S.ax]||0, axis=()=>AXV().find(a=>a.id===S.ax)||AX[0];
+function score(t,n){if(S.ax==="me"&&hasRes())return 100-align(t,n);const o=(S.ov[t.id]||{})[n.id];if(o&&o[ai()]!=null)return o[ai()];const d=SC[n.id];return d?d[ai()]:50}
+function isOv(t,n){if(S.ax==="me")return false;const o=(S.ov[t.id]||{})[n.id];return !!(o&&o[ai()]!=null)}
+
+function tabs(){$("tabs").innerHTML=[ALL,...T,SURV].map(t=>`<button role="tab" data-t="${t.id}" aria-selected="${t===cur}">${esc(t.survey?"Survey":t.all?"All trees":t.title.replace("Family Tree of ","").replace(/^the /,""))}</button>`).join("")}
+
+function svgOf(t){
+  const L=180,TP=64,CW=240,CH=136,BW=200,BH=78;
+  const rows=t.rows.length,cols=t.cols.length,W=L+cols*CW+20,H=TP+rows*CH+10;
+  const pos={},occ=new Set();
+  t.nodes.forEach(n=>{pos[n.id]={x:L+n.c*CW+(CW-BW)/2,y:TP+n.r*CH+(CH-BH)/2,n};occ.add(n.r+","+n.c)});
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t.title)}"><defs><marker id="ah-${t.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor" style="color:var(--edge)"/></marker></defs>`;
+  for(let r=0;r<rows;r++){if(r%2===0)s+=`<rect class="band" x="0" y="${TP+r*CH}" width="${W}" height="${CH}"/>`;
+    t.rows[r].split("|").forEach((l,i)=>{s+=`<text class="era" x="16" y="${TP+r*CH+CH/2-6+i*17}" ${i?'style="font-weight:400"':''}>${esc(l)}</text>`})}
+  t.cols.forEach((c,i)=>{s+=`<text class="col" x="${L+i*CW+CW/2}" y="${TP-22}" text-anchor="middle">${esc(c)}</text>`});
+  t.edges.forEach(e=>{const A=pos[e.a],B=pos[e.b];if(!A||!B)return;let d;const an=A.n,bn=B.n;
+    if(an.r===bn.r){d=bn.c>an.c?`M${A.x+BW},${A.y+BH/2}H${B.x}`:`M${A.x},${A.y+BH/2}H${B.x+BW}`}
+    else{const sx=A.x+BW/2,sy=A.y+BH,mid=sy+(CH-BH)/2,ex=B.x+BW/2;let blocked=false;
+      for(let r=an.r+1;r<bn.r;r++)if(occ.has(r+","+bn.c))blocked=true;
+      if(!blocked)d=`M${sx},${sy}V${mid}H${ex}V${B.y}`;
+      else{const gx=B.x+BW+(CW-BW)/2;d=`M${sx},${sy}V${mid}H${gx}V${B.y+BH/2}H${B.x+BW}`}}
+    s+=`<path class="e${e.d?" d":""}" d="${d}" marker-end="url(#ah-${t.id})"/>`});
+  t.nodes.forEach(n=>{const p=pos[n.id],v=score(t,n),f=fillOf(v),lines=n.t.split("|"),fc=f.tx;
+    s+=`<g class="n${sel===n.id?" sel":""}" data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t.replace(/\|/g," "))}: ${v}"><rect x="${p.x}" y="${p.y}" width="${BW}" height="${BH}" rx="10" style="fill:${f.bg}"/>`;
+    const y0=p.y+BH/2-(lines.length-1)*8;
+    lines.forEach((l,i)=>{s+=`<text x="${p.x+BW/2}" y="${y0+i*16}" text-anchor="middle" style="fill:${fc}${i===0?";font-weight:600":""}">${esc(l)}</text>`});
+    s+=`<rect x="${p.x+12}" y="${p.y+BH-12}" width="${BW-24}" height="5" rx="2.5" style="fill:${fc};opacity:.22"/><rect x="${p.x+12}" y="${p.y+BH-12}" width="${Math.max(3,(BW-24)*v/100)}" height="5" rx="2.5" style="fill:${fc}"/>`;
+    s+=`<text x="${p.x+BW-9}" y="${p.y+15}" text-anchor="end" style="fill:${fc};font-size:12px;font-weight:600">${v}${isOv(t,n)?"•":""}</text></g>`});
+  return s+"</svg>";
+}
+function draw(){
+  $("wrap").classList.toggle("sv",!!cur.survey);$("survey").hidden=!cur.survey;
+  if(cur.survey){survey();return}
+  $("canvas").innerHTML=cur.all?T.map(t=>`<h3 class="th">${esc(t.title)}</h3><p class="ts">${esc(t.sub)}</p>`+svgOf(t)).join(""):svgOf(cur);
+  $("ptitle").textContent=cur.title;$("psub").textContent=cur.sub;
+}
+
+function side(){const a=axis();
+  $("pals").innerHTML=Object.entries(PAL).map(([k,p])=>`<button data-p="${k}" aria-pressed="${(S.pal||"scale")===k}">${esc(p.name)}</button>`).join("");
+  $("grad").style.background="linear-gradient(90deg,"+[0,20,40,60,80].map(v=>{const c=fillOf(v+10).bg;return `${c} ${v}%, ${c} ${v+20}%`}).join(",")+")";
+  $("axes").innerHTML=AXV().map(x=>`<button data-a="${x.id}" aria-pressed="${x.id===S.ax}">${esc(x.name)}</button>`).join("");
+  $("lo").textContent="0 · "+a.lo;$("hi").textContent=a.hi+" · 100";
+  const list=shown().flatMap(t=>t.nodes.map(n=>({n,v:score(t,n)}))).sort((p,q)=>q.v-p.v||p.n.r-q.n.r);
+  $("rank").innerHTML=list.map(o=>`<li data-n="${o.n.id}"><b>${o.v}</b><span>${esc(o.n.t.split("|")[0])}</span></li>`).join("")}
+
+function sheet(){if(sel==null){$("sheet").classList.remove("on");return}
+  const {t,n}=NODE[sel],a=axis(),v=score(t,n);
+  $("sname").textContent=n.t.replace(/\|/g," ");$("slide").value=v;$("sval").textContent=v;
+  $("slo").textContent=a.lo;$("shi").textContent=a.hi;const lock=S.ax==="me";document.querySelector(".sl").hidden=lock;document.querySelector(".sp").hidden=lock;$("sreset").hidden=lock;$("sheet").classList.add("on")}
+
+function render(){tabs();draw();side();sheet()}
+function survey(){const m=me(),r=res(),n=Object.keys(m).length;
+  const qs=SV.map((q,i)=>`<div class="q"><p><span class="num">${i+1}.</span>${esc(q.t)}</p><div class="lik" role="radiogroup" aria-label="Statement ${i+1}">${LIK.map((l,j)=>`<label><input type="radio" name="${q.id}" value="${j*25}"${m[q.id]===j*25?" checked":""}><span>${l}</span></label>`).join("")}</div></div>`).join("");
+  let out="";
+  if(hasRes()){const all=T.flatMap(t=>t.nodes.map(nd=>({t,nd,a:align(t,nd)}))).sort((p,q)=>q.a-p.a);
+    out=`<div class="res"><h3>Your position</h3>${AX.map(a=>r[a.id]==null?"":`<div class="bar"><b>${esc(a.name)}: ${r[a.id]}</b><div class="tr"><span class="dot" style="left:${r[a.id]}%"></span></div><div class="lab"><span>${esc(a.lo)}</span><span>${esc(a.hi)}</span></div></div>`).join("")}
+    <h3 style="margin-top:18px">Closest branches</h3><ul class="near">${all.slice(0,8).map(o=>`<li><b>${o.a}%</b><span>${esc(o.nd.t.replace(/\|/g," "))}<br><small>${esc(o.t.title.replace("Family Tree of ",""))}</small></span></li>`).join("")}</ul>
+    <h3 style="margin-top:18px">Farthest branches</h3><ul class="near">${all.slice(-3).reverse().map(o=>`<li><b>${o.a}%</b><span>${esc(o.nd.t.replace(/\|/g," "))}<br><small>${esc(o.t.title.replace("Family Tree of ",""))}</small></span></li>`).join("")}</ul>
+    <div class="row"><button class="pri" id="shade">Shade every tree by distance from me</button><button id="clr">Clear my answers</button></div>
+    <p class="note" style="margin-top:12px">Alignment is 100 minus the average gap between your scores and a branch's draft scores, on the axes you answered. If a statement felt like it measured something other than its axis, that is a finding: note it, because it shows where an axis needs refining.</p></div>`}
+  $("survey").innerHTML=`<h2>Where do you stand?</h2><p class="lead">Fifteen statements, five for each axis: power, economy, and who counts as us. Answer as many as you like; your position updates as you go and is matched against every branch of the trees. Answers stay in this browser. This is an exploratory tool, not yet a validated measurement.</p><p class="note">${n} of ${SV.length} answered</p>${qs}${out}`}
+function go(id){cur=id==="survey"?SURV:id==="all"||!id?ALL:(T.find(t=>t.id===id)||ALL);sel=null;render()}
+function pick(id){sel=id;draw();sheet()}
+
+$("survey").addEventListener("change",e=>{const i=e.target;if(i.type!=="radio")return;me()[i.name]=+i.value;save();const y=scrollY;survey();scrollTo(0,y)});
+$("survey").addEventListener("click",e=>{if(e.target.id==="shade"){S.ax="me";save();location.hash="all"}else if(e.target.id==="clr"){S.me={};if(S.ax==="me")S.ax="y";save();survey()}});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)location.hash=b.dataset.t});
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+$("canvas").addEventListener("click",e=>{const g=e.target.closest("[data-n]");if(g)pick(+g.dataset.n)});
+$("canvas").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const g=e.target.closest("[data-n]");if(g){e.preventDefault();pick(+g.dataset.n)}});
+$("rank").addEventListener("click",e=>{const li=e.target.closest("[data-n]");if(li)pick(+li.dataset.n)});
+$("pals").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;S.pal=b.dataset.p;save();render()});
+$("axes").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;S.ax=b.dataset.a;save();render()});
+$("slide").addEventListener("input",e=>{const v=+e.target.value,tid=NODE[sel].t.id,o=((S.ov[tid]=S.ov[tid]||{})[sel]=S.ov[tid][sel]||[null,null,null]);o[ai()]=v;$("sval").textContent=v;save();draw();side()});
+$("sreset").addEventListener("click",()=>{const o=(S.ov[NODE[sel].t.id]||{})[sel];if(o)o[ai()]=null;save();render()});
+$("close").addEventListener("click",()=>{sel=null;draw();sheet()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sel!=null){sel=null;draw();sheet()}});
+$("reset").addEventListener("click",()=>{if(cur.all)S.ov={};else delete S.ov[cur.id];save();render();$("msg").textContent=cur.all?"Every tree is back to the draft scores.":"This tree is back to the draft scores."});
+$("copy").addEventListener("click",async()=>{const out=[];T.forEach(t=>{const o=S.ov[t.id]||{},rows=[];
+  t.nodes.forEach(n=>{const v=o[n.id];if(!v)return;AX.forEach((a,i)=>{if(v[i]!=null)rows.push(`  ${n.t.split("|")[0]} — ${({y:"power",x:"economy",z:"inclusion"})[a.id]}: ${SC[n.id]?SC[n.id][i]:"?"} → ${v[i]}`)})});
+  if(rows.length)out.push(t.title,...rows)});
+  const txt=out.length?out.join("\n"):"No scores adjusted yet.";
+  try{await navigator.clipboard.writeText(txt);$("msg").textContent="Copied. Paste it into our chat."}catch(e){$("msg").textContent="Copy was blocked here."}});
+function mode(fit){$("canvas").classList.toggle("fit",fit);$("fit").setAttribute("aria-pressed",fit);$("full").setAttribute("aria-pressed",!fit)}
+$("fit").addEventListener("click",()=>mode(true));$("full").addEventListener("click",()=>mode(false));
+go(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
