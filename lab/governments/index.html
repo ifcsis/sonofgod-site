@@ -133,7 +133,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
 .stage .box{stroke:var(--line);stroke-width:1.2}.stage .ax{font-size:14px;font-weight:600;fill:var(--ink)}.stage .pl{font-size:13px;fill:var(--mute)}
 .stage .ln{stroke:var(--edge);stroke-width:1.3;fill:none}.stage .dot{stroke:var(--ink);stroke-width:1;cursor:pointer}.stage .dot.sel{stroke:var(--acc);stroke-width:3.5}
 .stage .lb{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-.stage .pull{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.stage .bind{fill:none;stroke:var(--acc);stroke-width:2}.stage .bind.in{fill:var(--acc)}
+.stage .floor{fill:var(--acc);fill-opacity:.13;stroke:var(--acc);stroke-width:2}.stage .drop{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:3 3}.stage .pull{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.stage .bind{fill:none;stroke:var(--acc);stroke-width:2}.stage .bind.in{fill:var(--acc)}
 .stage .you{fill:var(--acc);stroke:var(--bg);stroke-width:2}
 .time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
 .time button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;min-height:44px;min-width:76px}
@@ -293,7 +293,7 @@ const ALL={id:"all",title:"All trees",sub:"Every tree on one page, shaded on the
 const NODE={};T.forEach(t=>t.nodes.forEach(n=>NODE[n.id]={t,n}));
 const SURV={id:"survey",title:"Where do you stand?",sub:"",survey:true};
 const CUBE={id:"cube",title:"3D model",sub:"",cube:true};
-const C={force:false,t:T[0],e:T[0].rows.length-1,trail:true,view:"3",yaw:-.62,pitch:.36,ky:1,kz:1,timer:0,raf:0};
+const C={force:false,floor:false,t:T[0],e:T[0].rows.length-1,trail:true,view:"3",yaw:-.62,pitch:.36,ky:1,kz:1,timer:0,raf:0};
 const shown=()=>cur.cube?[C.t]:cur.all||cur.survey?T:[cur];
 const SV=[
 {id:"y1",ax:"y",t:"A leader with a clear mandate should be able to set aside the courts when they stand in the way."},
@@ -369,7 +369,7 @@ function side(){const a=axis();
 function sheet(){if(sel==null){$("sheet").classList.remove("on");return}
   const {t,n}=NODE[sel],a=axis(),v=score(t,n);
   $("sname").textContent=n.t.replace(/\|/g," ");$("slide").value=v;$("sval").textContent=v;
-  if(cur.cube&&C.force){$("sin").hidden=false;$("sin").textContent=`Power ${scoreOn(t,n,0)}. Where power sits ${WH[n.id]}: 0 is spread out, 100 is concentrated (draft)`}else{$("sin").hidden=S.ax!=="z";$("sin").textContent=IN[n.id]?`Belonging ${IN[n.id][0]}, equal standing ${IN[n.id][1]} (draft)`:""}$("slo").textContent=a.lo;$("shi").textContent=a.hi;const lock=S.ax==="me";document.querySelector(".sl").hidden=lock;document.querySelector(".sp").hidden=lock;$("sreset").hidden=lock;$("sheet").classList.add("on")}
+  if(cur.cube&&(C.force||C.floor)){$("sin").hidden=false;$("sin").textContent=`Power ${scoreOn(t,n,0)}. Where power sits ${WH[n.id]}: 0 is spread out, 100 is concentrated (draft)`}else{$("sin").hidden=S.ax!=="z";$("sin").textContent=IN[n.id]?`Belonging ${IN[n.id][0]}, equal standing ${IN[n.id][1]} (draft)`:""}$("slo").textContent=a.lo;$("shi").textContent=a.hi;const lock=S.ax==="me";document.querySelector(".sl").hidden=lock;document.querySelector(".sp").hidden=lock;$("sreset").hidden=lock;$("sheet").classList.add("on")}
 
 function render(){tabs();draw();side();sheet()}
 function survey(){const m=me(),r=res(),n=Object.keys(m).length;
@@ -390,13 +390,15 @@ function at(t,n){return pt(...pos(t,n))}
 // the pull: a line from the dot, away from the binding at the centre, as long as the branch's Power score
 function pull(t,n){const p=pos(t,n),f=[1,C.ky,C.kz],v=p.map((x,i)=>(x-50)*f[i]),m=Math.hypot(...v)||1,l=scoreOn(t,n,0)*.17;return pt(...p.map((x,i)=>x+v[i]/m*l))}
 function stage(){C.raf=0;const t=C.t,r=res(),you=!C.force&&r.y!=null&&r.x!=null&&r.z!=null,ln=(a,b,c="box",o=1)=>`<line class="${c}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" style="opacity:${o}"/>`;
-  let s=`<svg viewBox="0 0 920 600" aria-hidden="true">`;const v=[0,100];
+  let s=`<svg viewBox="0 0 920 600" aria-hidden="true"><!--floor-->`;const v=[0,100];
   v.forEach(a=>v.forEach(b=>{s+=ln(pt(0,a,b),pt(100,a,b))+ln(pt(a,0,b),pt(a,100,b))+ln(pt(a,b,0),pt(a,b,100))}));
   const P={};t.nodes.forEach(n=>{if(C.trail?n.r<=C.e:n.r===C.e)P[n.id]={n,...at(t,n)}});
   if(C.trail)t.edges.forEach(e=>{const A=P[e.a],B=P[e.b];if(A&&B)s+=ln(A,B,"ln",Math.max(.18,.75-.12*(C.e-B.n.r)))});
   const L=Object.values(P).sort((p,q)=>q.d-p.d);
+  if(C.floor&&C.ky>.02){const F=[[0,0],[100,0],[100,100],[0,100]].map(c=>pt(c[0],0,c[1]));s=s.replace("<!--floor-->",`<polygon class="floor" points="${F.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ")}"/>`);
+    L.forEach(d=>{const q=pos(t,d.n);s+=ln(d,pt(q[0],0,q[2]),"drop",d.n.r===C.e?.9:.22)})}
   if(C.force){const o=pt(50,50,50);s+=`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="13" class="bind"/><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="4" class="bind in"/>`;L.forEach(d=>{const q=pull(t,d.n);s+=ln(d,q,"pull",d.n.r===C.e?1:.35)})}
-  L.forEach(o=>{const now=o.n.r===C.e;s+=`<circle class="dot${sel===o.n.id?" sel":""}" data-n="${o.n.id}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${((now?9:6)*o.f).toFixed(1)}" style="fill:${fillOf(score(t,o.n)).bg};opacity:${now||sel===o.n.id?1:.6}"><title>${esc(o.n.t.replace(/\|/g," "))}</title></circle>`});
+  L.forEach(o=>{const now=o.n.r===C.e;s+=`<circle class="dot${sel===o.n.id?" sel":""}" data-n="${o.n.id}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${((now?9:6)*o.f).toFixed(1)}" style="fill:${fillOf(C.floor?WH[o.n.id]:score(t,o.n)).bg};opacity:${now||sel===o.n.id?1:.6}"><title>${esc(o.n.t.replace(/\|/g," "))}</title></circle>`});
   const K=Math.max(1,560/($("stage").clientWidth||900)),FS=Math.round(13*K),HH=17*K,box=[];
   L.filter(o=>o.n.r===C.e||C.ky<.5).forEach(o=>box.push([o.x-8,o.y-8,16,16]));
   const put=(x,y,txt,cls,force,only)=>{const w=txt.length*7*K+6,g=13,opts=only||[[g,5,"start"],[-g,5,"end"],[0,-15,"middle"],[0,14+12*K,"middle"],[g,-12,"start"],[g,10+12*K,"start"],[-g,-12,"end"],[-g,10+12*K,"end"],...(C.ky<.5?[2,3,4,5,6].flatMap(i=>[[0,-15-HH*(i-1),"middle"],[0,14+12*K+HH*i,"middle"]]):[])];
@@ -409,7 +411,7 @@ function stage(){C.raf=0;const t=C.t,r=res(),you=!C.force&&r.y!=null&&r.x!=null&
   const E=low(c=>[pt(0,c[0],c[1]),pt(100,c[0],c[1])]),em=mid(...E);
   const nm=C.ky<.5?[[0,150,"middle"]]:below;put(em.x,em.y+(C.kz>.5?12:4),"Economy","ax",0,nm);put(E[0].x,E[0].y+4,"Market","pl",0,nm);put(E[1].x,E[1].y+4,"State","pl",0,nm);
   if(C.kz>.5){const I=low(c=>[pt(c[0],c[1],0),pt(c[0],c[1],100)]),im=mid(...I);put(im.x,im.y+12,"Inclusion","ax",0,below);put(I[0].x,I[0].y+4,"Open","pl",0,[...below,[0,34*K,"middle"]]);put(I[1].x,I[1].y+4,"Closed","pl",0,[...below,[0,34*K,"middle"]])}
-  if(C.ky>.5){const W=c4.map(c=>[pt(c[0],0,c[1]),pt(c[0],100,c[1])]).sort((p,q)=>p[0].x+p[1].x-q[0].x-q[1].x)[0],wm=mid(...W),lf=[[-10,5,"end"],[-4,-10,"middle"],[10,-8,"start"]];put(wm.x,wm.y,C.force?"Where power sits":"Power","ax",0,lf);put(W[1].x,W[1].y,C.force?"Concentrated":"Above the law","pl",0,lf);put(W[0].x,W[0].y-6,C.force?"Spread out":"Bound by law","pl",0,lf)}
+  if(C.ky>.5){const W=c4.map(c=>[pt(c[0],0,c[1]),pt(c[0],100,c[1])]).sort((p,q)=>p[0].x+p[1].x-q[0].x-q[1].x)[0],wm=mid(...W),lf=[[-10,5,"end"],[-4,-10,"middle"],[10,-8,"start"]];put(wm.x,wm.y,C.force?"Where power sits":"Power","ax",0,lf);put(W[1].x,W[1].y,C.force?"Concentrated":"Above the law","pl",0,lf);put(W[0].x,W[0].y-6,C.force?"Spread out":C.floor?"The binding: law":"Bound by law","pl",0,lf)}
   if(you){const y=pt(r.x,r.y,r.z);s+=`<circle class="you" cx="${y.x}" cy="${y.y}" r="10"/>`;put(y.x,y.y,"You","ax",1)}
   const nam=o=>o.n.t.split("|")[0].replace(/[ →:,;&]+$/,"");
   if(P[sel])put(P[sel].x,P[sel].y,nam(P[sel]),"lb",1);
@@ -418,10 +420,11 @@ function stage(){C.raf=0;const t=C.t,r=res(),you=!C.force&&r.y!=null&&r.x!=null&
 function again(){if(!C.raf)C.raf=requestAnimationFrame(stage)}
 function cube(){
   $("ctrees").innerHTML=T.map(t=>`<button data-ct="${t.id}" aria-pressed="${t===C.t}">${esc(t.title.replace("Family Tree of ","").replace(/^the /,"").split(":")[0])}</button>`).join("");
-  $("cmode").innerHTML=[["Power as an axis",0],["Power as the force",1]].map(([l,k])=>`<button data-fo="${k}" aria-pressed="${+C.force===k}">${l}</button>`).join("");
+  $("cmode").innerHTML=[["Power as an axis",0],["Power as the force",1],["The binding as the floor",2]].map(([l,k])=>`<button data-fo="${k}" aria-pressed="${(C.floor?2:+C.force)===k}">${l}</button>`).join("");
   $("cviews").innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${C.view===k}">${v[0]}</button>`).join("")+`<button data-tr="1" aria-pressed="${C.trail}">Show earlier eras</button>`;
   $("era").max=C.t.rows.length-1;$("era").value=C.e;$("era").setAttribute("aria-valuetext",C.t.rows[C.e].replace("|",", "));$("when").textContent=C.t.rows[C.e].replace("|", " · ");$("play").textContent=C.timer?"Pause":"Play";
   $("cnote").textContent=(C.view==="1"?"One line shows economy alone, the nearest thing here to the old left–right line. ":C.view==="2"?(C.force?"Two axes add where power sits: spread out at the bottom, concentrated at the top. ":"Two axes add power: bound by law at the bottom, above the law at the top. "):"Lines join each branch to the one it came from. ")+(C.force?"The upright axis is now where power sits, spread out or concentrated. The line on each dot is the pull: the further a branch stands above the law, the longer the line. Its direction, away from the binding at the centre, is the idea being tested, not a measurement. In these draft scores the pull grows toward concentrated, state-run and closed, not toward both ends alike. The survey does not ask this question yet, so “You” is not shown. ":hasRes()?"":"Take the survey and your own position appears here as “You.” ")+"Dates are grouped by era, and every position is a draft judgment.";
+  if(C.floor)$("cnote").innerHTML=`The shaded floor is the binding: the law that holds power. Height shows how far a branch stands above it, and the dashed line drops back to the floor. In this view colour shows where power sits: spread out <span class="ramp" aria-hidden="true">${PAL.scale.steps.map((x,i)=>`<i style="background:${fillOf(i*20+1).bg}"></i>`).join("")}</span> concentrated. The “Shade the tree by” buttons change the trees and the ranking, not these colours. ${hasRes()?"":"Take the survey and your own position appears here as “You.” "}Dates are grouped by era, and every position is a draft judgment.`;
   stage()}
 function view(k){C.view=k;const[,ky,kz,yw,pi]=VIEWS[k],a={ky:C.ky,kz:C.kz,yaw:C.yaw,pitch:C.pitch},b={ky,kz,yaw:yw,pitch:pi},t0=performance.now(),D=matchMedia("(prefers-reduced-motion:reduce)").matches?1:800;C.anim=t0;cube();
   const f=now=>{if(C.anim!==t0)return;const u=Math.min(1,Math.max(0,(now-t0)/D)),w=u*u*(3-2*u);for(const q in b)C[q]=a[q]+(b[q]-a[q])*w;stage();if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -434,7 +437,7 @@ $("survey").addEventListener("click",e=>{if(e.target.id==="shade"){S.ax="me";sav
 $("cube").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.ct){stop();C.t=T.find(t=>t.id===d.ct);C.e=C.t.rows.length-1;sel=null;render();document.querySelector(`[data-ct="${d.ct}"]`).focus()}
   else if(d.v){view(d.v);document.querySelector(`[data-v="${d.v}"]`).focus()}
-  else if(d.fo){C.force=d.fo==="1";cube();sheet();document.querySelector(`[data-fo="${d.fo}"]`).focus()}
+  else if(d.fo){C.force=d.fo==="1";C.floor=d.fo==="2";cube();sheet();document.querySelector(`[data-fo="${d.fo}"]`).focus()}
   else if(d.tr){C.trail=!C.trail;cube();document.querySelector("[data-tr]").focus()}
   else if(b.id==="play"){if(C.timer){stop();return}if(C.e>=C.t.rows.length-1)C.e=0;C.timer=setInterval(()=>{if(C.e>=C.t.rows.length-1){stop();return}C.e++;cube()},1500);cube()}});
 $("era").addEventListener("input",e=>{stop();C.e=+e.target.value;cube()});
