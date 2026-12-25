@@ -366,7 +366,7 @@ lib_body = f"""<header class="hero prose">
   <h1>Current work</h1>
   <p class="lede">One-page briefs of theological and church-and-state work in progress by S. Harrison Knudson, J.D. (Steele Harrison Knudson). Full papers are available on request.</p>
 </header>
-<div class="cards">{cards}<a class="card" href="/papers/temple-mount-in-the-time-of-jesus"><span class="tag">Illustrated study</span><h2>The Temple Mount in the Time of Jesus</h2><p class="s">Herod’s Temple, its courts, crowds and Passover</p><p>The platform, gates, courts and sanctuary from Josephus, the Mishnah and archaeology, with plans, model photographs, size and crowd-capacity comparisons, a Passover lamb count, and the best videos and 3D reconstructions.</p><span class="m">December 2026 · Full illustrated paper</span></a>{IMAGES_CARD}</div>
+<div class="cards">{cards}<a class="card" href="/papers/temple-mount-in-the-time-of-jesus"><span class="tag">Illustrated study</span><h2>The Temple Mount in the Time of Jesus</h2><p class="s">Herod’s Temple, its courts, crowds and Passover</p><p>The platform, gates, courts and sanctuary from Josephus, the Mishnah and archaeology, with plans, model photographs, size and crowd-capacity comparisons, a Passover lamb count, and the best videos and 3D reconstructions.</p><span class="m">December 2026 · Full illustrated paper</span></a><a class="card" href="/papers/the-women-luke-does-not-mention"><span class="tag">Paper</span><h2>The Women Luke Does Not Mention</h2><p class="s">Who attended the birth of Jesus?</p><p>Luke names no midwife and no helper. The birth scenes of the Hebrew Bible, the Mishnah, Roman medicine and early Christian writing show what is most likely, and how far the evidence goes.</p><span class="m">December 2026 · Full paper</span></a>{IMAGES_CARD}</div>
 <section class="about">
   <h3>About the author</h3>
   <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
@@ -499,6 +499,24 @@ page(TM_PATH, "The Temple Mount in the Time of Jesus: Herod’s Temple Illustrat
            "keywords": ["Temple Mount", "Herod's Temple", "Second Temple", "Josephus", "Mishnah Middot",
                         "Royal Stoa", "Antonia Fortress", "Passover", "Holyland Model"]}) + "\n")
 
+# 3d. who attended the birth of Jesus
+WL_PATH = "/papers/the-women-luke-does-not-mention"
+WL_CSS = TM_CSS.replace("</style>", ".tm blockquote{margin:18px 0;padding:4px 0 4px 20px;border-left:3px solid var(--gold);font:italic 400 18px/1.5 Georgia,serif;color:var(--ink);max-width:66ch}\n.tm ul.tight b,.tm ul.links b{color:var(--ink)}\n</style>")
+page(WL_PATH, "The Women Luke Does Not Mention: Who Attended the Birth of Jesus? — S. Harrison Knudson",
+     "Did Mary have a midwife? Luke does not say. Ancient birth customs suggest that women of Bethlehem probably "
+     "helped her, with the evidence for and against.",
+     "library", open("src/women-luke/article.html").read(), og_type="article",
+     extra_head=WL_CSS + '<meta name="citation_title" content="The Women Luke Does Not Mention: Who Attended the Birth of Jesus?">\n'
+     + '<meta name="citation_author" content="Knudson, S. Harrison">\n'
+     + f'<meta name="citation_author_orcid" content="{ORCID}">\n'
+     + '<meta name="citation_publication_date" content="2026/12/24">\n'
+     + ld({"@context": "https://schema.org", "@type": "ScholarlyArticle",
+           "headline": "The Women Luke Does Not Mention: Who Attended the Birth of Jesus?",
+           "author": PERSON, "url": SITE + WL_PATH, "datePublished": "2026-12-24", "inLanguage": "en",
+           "isAccessibleForFree": True,
+           "keywords": ["Nativity", "Luke 2:7", "midwife", "Mary", "childbirth in antiquity", "kataluma",
+                        "Protoevangelium of James", "Jerome", "Mishnah Shabbat"]}) + "\n")
+
 # 4. understanding (old GoDaddy page)
 page("/understanding", "Understanding — A Theological Spectrum",
      "Love and respect among fellow believers: why the theological spectrum was made.", "",
@@ -519,10 +537,10 @@ shutil.copy("favicon-src.ico", os.path.join(OUT, "favicon.ico"))
 shutil.copy("apple-touch-icon-src.png", os.path.join(OUT, "apple-touch-icon.png"))
 shutil.copy("d0734324295647ae9605783a50b33ef3.txt", os.path.join(OUT, "d0734324295647ae9605783a50b33ef3.txt"))
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = ["/", "/chart", "/survey", "/glossary", "/library"] + (["/images"] if SHOW_CLEANSING_IMAGES else []) + ["/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS] + [TM_PATH]
+urls = ["/", "/chart", "/survey", "/glossary", "/library"] + (["/images"] if SHOW_CLEANSING_IMAGES else []) + ["/understanding"] + [f"/papers/{p['slug']}" for p in PAPERS] + [TM_PATH, WL_PATH]
 open(os.path.join(OUT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
-    + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{UPDATED}</lastmod>"
+    + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{"2026-12-24" if u in (WL_PATH, "/library") else UPDATED}</lastmod>"
               + (f"<image:image><image:loc>{SITE}/img/s-harrison-knudson.jpg</image:loc></image:image>" if u == "/library" else "")
               + ("".join(f"<image:image><image:loc>{SITE}/img/cleansing/{im['f']}</image:loc></image:image>" for im in IMAGES) if u == "/images" else "")
               + ("".join(f"<image:image><image:loc>{SITE}/img/temple-mount/{k}.jpg</image:loc></image:image>" for k in TM_FIGS) if u == TM_PATH else "")
