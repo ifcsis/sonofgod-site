@@ -133,6 +133,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
 .stage .box{stroke:var(--line);stroke-width:1.2}.stage .ax{font-size:14px;font-weight:600;fill:var(--ink)}.stage .pl{font-size:13px;fill:var(--mute)}
 .stage .ln{stroke:var(--edge);stroke-width:1.3;fill:none}.stage .dot{stroke:var(--ink);stroke-width:1;cursor:pointer}.stage .dot.sel{stroke:var(--acc);stroke-width:3.5}
 .stage .lb{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.read{margin:4px 0 12px;font-size:17px}.read b{font-size:22px}
 .stage .floor{fill:var(--acc);fill-opacity:.13;stroke:var(--acc);stroke-width:2}.stage .drop{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:3 3}.stage .pull{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.stage .bind{fill:none;stroke:var(--acc);stroke-width:2}.stage .bind.in{fill:var(--acc)}
 .stage .you{fill:var(--acc);stroke:var(--bg);stroke-width:2}
 .time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
@@ -142,10 +143,13 @@ svg text{font-family:Inter,system-ui,sans-serif}
 </style>
   <section class="cube" id="cube" aria-label="3D model">
     <h2>Three axes and time</h2>
-    <p class="sub">Every dot is a branch from the family trees, placed by its draft scores. Drag to turn the cube. Flatten it to one line and movements that stand far apart land side by side; open it up and they separate.</p>
+    <p class="sub">Every dot is a branch from the family trees, placed by its draft scores. Drag to turn the cube. Fold it flat to see the front, the side or the top, or down to a single line, and movements that stand far apart land side by side. Open it up and they separate.</p>
     <div class="cbar" id="ctrees"></div>
     <div class="cbar" id="cmode"></div>
     <div class="cbar" id="cviews"></div>
+    <div class="cbar" id="cflat"></div>
+    <div class="cbar" id="cline"></div>
+    <p class="read" id="cread" aria-live="polite"></p>
     <div class="stage" id="stage" tabindex="0" role="img" aria-label="Rotating cube of branches. Use the arrow keys to turn it."></div>
     <p class="when" id="when" aria-live="polite"></p>
     <div class="time"><button id="play">Play</button><input type="range" id="era" min="0" step="1" aria-label="Era"></div>
@@ -293,7 +297,7 @@ const ALL={id:"all",title:"All trees",sub:"Every tree on one page, shaded on the
 const NODE={};T.forEach(t=>t.nodes.forEach(n=>NODE[n.id]={t,n}));
 const SURV={id:"survey",title:"Where do you stand?",sub:"",survey:true};
 const CUBE={id:"cube",title:"3D model",sub:"",cube:true};
-const C={force:false,floor:false,t:T[0],e:T[0].rows.length-1,trail:true,view:"3",yaw:-.62,pitch:.36,ky:1,kz:1,timer:0,raf:0};
+const C={force:false,floor:false,t:T[0],e:T[0].rows.length-1,trail:true,view:"3",yaw:-.62,pitch:.36,kx:1,ky:1,kz:1,roll:0,timer:0,raf:0};
 const shown=()=>cur.cube?[C.t]:cur.all||cur.survey?T:[cur];
 const SV=[
 {id:"y1",ax:"y",t:"A leader with a clear mandate should be able to set aside the courts when they stand in the way."},
@@ -382,36 +386,47 @@ function survey(){const m=me(),r=res(),n=Object.keys(m).length;
     <div class="row"><button class="pri" id="shade">Shade every tree by distance from me</button><button id="clr">Clear my answers</button></div>
     <p class="note" style="margin-top:12px">Alignment is 100 minus the average gap between your scores and a branch's draft scores, on the axes you answered. If a statement felt like it measured something other than its axis, that is a finding: note it, because it shows where an axis needs refining.</p></div>`}
   $("survey").innerHTML=`<h2>Where do you stand?</h2><p class="lead">Fifteen statements, five for each axis: power, economy, and inclusion. Answer as many as you like; your position updates as you go and is matched against every branch of the trees. Answers stay in this browser. This is an exploratory tool, not yet a validated measurement.</p><p class="note">${n} of ${SV.length} answered</p>${qs}${out}`}
-const VIEWS={"1":["One line",0,0,0,0],"2":["Two axes",1,0,0,0],"3":["Three axes",1,1,-.62,.36]};
-function pt(e,pw,inc){const S3=4.6-1.05*C.kz,x=(e-50)*S3*(1+.35*(1-C.ky)),y=(50-pw)*S3*C.ky,z=(inc-50)*S3*C.kz,cy=Math.cos(C.yaw),sy=Math.sin(C.yaw),cp=Math.cos(C.pitch),sp=Math.sin(C.pitch);
-  const a=x*cy+z*sy,b=z*cy-x*sy,q=y*cp-b*sp,d=y*sp+b*cp,f=2200/(2200+d);return{x:460+a*f,y:290+q*f,d,f}}
+// each view: which axes stay open (economy, power, inclusion), then yaw, pitch, roll
+const Q=Math.PI/2,VIEWS={"3":[1,1,1,-.62,.36,0],"2":[1,1,0,0,0,0],"2s":[0,1,1,Q,0,0],"2t":[1,0,1,0,Q,0],"1":[1,0,0,0,0,0],"1p":[0,1,0,0,0,Q],"1i":[0,0,1,Q,0,0]};
+const dims=()=>C.kx+C.ky+C.kz,line=()=>dims()<1.5;
+const axn=()=>["Economy",C.force?"Where power sits":"Power","Inclusion"],ends=()=>[["Market","State"],C.force?["Spread out","Concentrated"]:[C.floor?"The binding: law":"Bound by law","Above the law"],["Open","Closed"]];
+const vname=k=>{const a=axn();return{"3":"Three axes","2":`Front: ${a[0]} and ${a[1]}`,"2s":`Side: ${a[2]} and ${a[1]}`,"2t":`Top: ${a[0]} and ${a[2]}`,"1":a[0],"1p":a[1],"1i":a[2]}[k]};
+// of the pairs of branches that look close in this view (within 10), the share that are really far apart in three axes (40 or more)
+const HID={};function hidden(k){const id=k+(C.force?"f":"");if(HID[id]!=null)return HID[id];const f=VIEWS[k],P=Object.keys(SC).map(i=>[SC[i][1],C.force?WH[i]:SC[i][0],SC[i][2]]);let near=0,far=0,sv=0,sw=0;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){let v=0,w=0;for(let q=0;q<3;q++){const d=(P[i][q]-P[j][q])**2;w+=d;v+=d*f[q]}sv+=Math.sqrt(v);sw+=Math.sqrt(w);if(v<=100){near++;if(w>=1600)far++}}
+  return HID[id]=[Math.round(100*far/near),Math.round(100-100*sv/sw)]}
+function pt(e,pw,inc){const n=dims(),S3=n>2?4.6-1.05*(n-2):4.6+1.61*(2-n),x=(e-50)*S3*C.kx,y=(50-pw)*S3*C.ky,z=(inc-50)*S3*C.kz,cy=Math.cos(C.yaw),sy=Math.sin(C.yaw),cp=Math.cos(C.pitch),sp=Math.sin(C.pitch);
+  const a=x*cy+z*sy,b=z*cy-x*sy,q=y*cp-b*sp,d=y*sp+b*cp,f=2200/(2200+d);const cr=Math.cos(C.roll),sr=Math.sin(C.roll);return{x:460+(a*cr-q*sr)*f,y:290+(a*sr+q*cr)*f,d,f}}
 const pos=(t,n)=>[scoreOn(t,n,1),C.force?WH[n.id]:scoreOn(t,n,0),scoreOn(t,n,2)];
 function at(t,n){return pt(...pos(t,n))}
 // the pull: a line from the dot, away from the binding at the centre, as long as the branch's Power score
-function pull(t,n){const p=pos(t,n),f=[1,C.ky,C.kz],v=p.map((x,i)=>(x-50)*f[i]),m=Math.hypot(...v)||1,l=scoreOn(t,n,0)*.17;return pt(...p.map((x,i)=>x+v[i]/m*l))}
+function pull(t,n){const p=pos(t,n),f=[C.kx,C.ky,C.kz],v=p.map((x,i)=>(x-50)*f[i]),m=Math.hypot(...v)||1,l=scoreOn(t,n,0)*.17;return pt(...p.map((x,i)=>x+v[i]/m*l))}
 function stage(){C.raf=0;const t=C.t,r=res(),you=!C.force&&r.y!=null&&r.x!=null&&r.z!=null,ln=(a,b,c="box",o=1)=>`<line class="${c}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" style="opacity:${o}"/>`;
   let s=`<svg viewBox="0 0 920 600" aria-hidden="true"><!--floor-->`;const v=[0,100];
   v.forEach(a=>v.forEach(b=>{s+=ln(pt(0,a,b),pt(100,a,b))+ln(pt(a,0,b),pt(a,100,b))+ln(pt(a,b,0),pt(a,b,100))}));
   const P={};t.nodes.forEach(n=>{if(C.trail?n.r<=C.e:n.r===C.e)P[n.id]={n,...at(t,n)}});
   if(C.trail)t.edges.forEach(e=>{const A=P[e.a],B=P[e.b];if(A&&B)s+=ln(A,B,"ln",Math.max(.18,.75-.12*(C.e-B.n.r)))});
   const L=Object.values(P).sort((p,q)=>q.d-p.d);
-  if(C.floor&&C.ky>.02){const F=[[0,0],[100,0],[100,100],[0,100]].map(c=>pt(c[0],0,c[1]));s=s.replace("<!--floor-->",`<polygon class="floor" points="${F.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ")}"/>`);
+  if(C.floor&&!line()){const F=[[0,0],[100,0],[100,100],[0,100]].map(c=>pt(c[0],0,c[1]));s=s.replace("<!--floor-->",`<polygon class="floor" points="${F.map(q=>q.x.toFixed(1)+","+q.y.toFixed(1)).join(" ")}"/>`);
     L.forEach(d=>{const q=pos(t,d.n);s+=ln(d,pt(q[0],0,q[2]),"drop",d.n.r===C.e?.9:.22)})}
   if(C.force){const o=pt(50,50,50);s+=`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="13" class="bind"/><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="4" class="bind in"/>`;L.forEach(d=>{const q=pull(t,d.n);s+=ln(d,q,"pull",d.n.r===C.e?1:.35)})}
   L.forEach(o=>{const now=o.n.r===C.e;s+=`<circle class="dot${sel===o.n.id?" sel":""}" data-n="${o.n.id}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${((now?9:6)*o.f).toFixed(1)}" style="fill:${fillOf(C.floor?WH[o.n.id]:score(t,o.n)).bg};opacity:${now||sel===o.n.id?1:.6}"><title>${esc(o.n.t.replace(/\|/g," "))}</title></circle>`});
   const K=Math.max(1,560/($("stage").clientWidth||900)),FS=Math.round(13*K),HH=17*K,box=[];
-  L.filter(o=>o.n.r===C.e||C.ky<.5).forEach(o=>box.push([o.x-8,o.y-8,16,16]));
-  const put=(x,y,txt,cls,force,only)=>{const w=txt.length*7*K+6,g=13,opts=only||[[g,5,"start"],[-g,5,"end"],[0,-15,"middle"],[0,14+12*K,"middle"],[g,-12,"start"],[g,10+12*K,"start"],[-g,-12,"end"],[-g,10+12*K,"end"],...(C.ky<.5?[2,3,4,5,6].flatMap(i=>[[0,-15-HH*(i-1),"middle"],[0,14+12*K+HH*i,"middle"]]):[])];
+  L.filter(o=>o.n.r===C.e||line()).forEach(o=>box.push([o.x-8,o.y-8,16,16]));
+  const put=(x,y,txt,cls,force,only)=>{const w=txt.length*7*K+6,g=13,opts=only||[[g,5,"start"],[-g,5,"end"],[0,-15,"middle"],[0,14+12*K,"middle"],[g,-12,"start"],[g,10+12*K,"start"],[-g,-12,"end"],[-g,10+12*K,"end"],...(line()?[2,3,4,5,6].flatMap(i=>[[0,-15-HH*(i-1),"middle"],[0,14+12*K+HH*i,"middle"]]):[])];
     for(const[dx,dy,an]of opts){const X=x+dx-(an==="end"?w:an==="middle"?w/2:0),Y=y+dy-13*K;if(X<4||X+w>916||Y<2||Y+HH>598)continue;if(box.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Y<b[1]+b[3]&&Y+HH>b[1]))continue;box.push([X,Y,w,HH]);
-      if(C.ky<.5&&Math.abs(dy)>30)s+=`<line class="box" x1="${x}" y1="${y}" x2="${x}" y2="${dy<0?y+dy+3:y+dy-12*K}"/>`;s+=`<text class="${cls}" x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${an}" style="font-size:${FS}px">${esc(txt)}</text>`;return}
+      if(line()&&Math.abs(dy)>30)s+=`<line class="box" x1="${x}" y1="${y}" x2="${x}" y2="${dy<0?y+dy+3:y+dy-12*K}"/>`;s+=`<text class="${cls}" x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${an}" style="font-size:${FS}px">${esc(txt)}</text>`;return}
     if(force){box.push([x+13,y-8,w,HH]);s+=`<text class="${cls}" x="${x+13}" y="${y+5}" style="font-size:${FS}px">${esc(txt)}</text>`}};
   // name each axis on the outer edge that is nearest the reader's eye
-  const c4=[[0,0],[0,100],[100,0],[100,100]],mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
-  const low=f=>c4.map(c=>f(c)).sort((p,q)=>(q[0].y+q[1].y)-(p[0].y+p[1].y))[0],below=[[0,18*K,"middle"],[-14,16*K,"end"],[14,16*K,"start"]];
-  const E=low(c=>[pt(0,c[0],c[1]),pt(100,c[0],c[1])]),em=mid(...E);
-  const nm=C.ky<.5?[[0,150,"middle"]]:below;put(em.x,em.y+(C.kz>.5?12:4),"Economy","ax",0,nm);put(E[0].x,E[0].y+4,"Market","pl",0,nm);put(E[1].x,E[1].y+4,"State","pl",0,nm);
-  if(C.kz>.5){const I=low(c=>[pt(c[0],c[1],0),pt(c[0],c[1],100)]),im=mid(...I);put(im.x,im.y+12,"Inclusion","ax",0,below);put(I[0].x,I[0].y+4,"Open","pl",0,[...below,[0,34*K,"middle"]]);put(I[1].x,I[1].y+4,"Closed","pl",0,[...below,[0,34*K,"middle"]])}
-  if(C.ky>.5){const W=c4.map(c=>[pt(c[0],0,c[1]),pt(c[0],100,c[1])]).sort((p,q)=>p[0].x+p[1].x-q[0].x-q[1].x)[0],wm=mid(...W),lf=[[-10,5,"end"],[-4,-10,"middle"],[10,-8,"start"]];put(wm.x,wm.y,C.force?"Where power sits":"Power","ax",0,lf);put(W[1].x,W[1].y,C.force?"Concentrated":"Above the law","pl",0,lf);put(W[0].x,W[0].y-6,C.force?"Spread out":C.floor?"The binding: law":"Bound by law","pl",0,lf)}
+  if(dims()>2.5){const c4=[[0,0],[0,100],[100,0],[100,100]],mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+    const low=f=>c4.map(c=>f(c)).sort((p,q)=>(q[0].y+q[1].y)-(p[0].y+p[1].y))[0],below=[[0,18*K,"middle"],[-14,16*K,"end"],[14,16*K,"start"]];
+    const E=low(c=>[pt(0,c[0],c[1]),pt(100,c[0],c[1])]),em=mid(...E);
+    const nm=C.ky<.5?[[0,150,"middle"]]:below;put(em.x,em.y+(C.kz>.5?12:4),"Economy","ax",0,nm);put(E[0].x,E[0].y+4,"Market","pl",0,nm);put(E[1].x,E[1].y+4,"State","pl",0,nm);
+    if(C.kz>.5){const I=low(c=>[pt(c[0],c[1],0),pt(c[0],c[1],100)]),im=mid(...I);put(im.x,im.y+12,"Inclusion","ax",0,below);put(I[0].x,I[0].y+4,"Open","pl",0,[...below,[0,34*K,"middle"]]);put(I[1].x,I[1].y+4,"Closed","pl",0,[...below,[0,34*K,"middle"]])}
+    if(C.ky>.5){const W=c4.map(c=>[pt(c[0],0,c[1]),pt(c[0],100,c[1])]).sort((p,q)=>p[0].x+p[1].x-q[0].x-q[1].x)[0],wm=mid(...W),lf=[[-10,5,"end"],[-4,-10,"middle"],[10,-8,"start"]];put(wm.x,wm.y,C.force?"Where power sits":"Power","ax",0,lf);put(W[1].x,W[1].y,C.force?"Concentrated":"Above the law","pl",0,lf);put(W[0].x,W[0].y-6,C.force?"Spread out":C.floor?"The binding: law":"Bound by law","pl",0,lf)}}
+  else{const nm=axn(),en=ends(),kk=[C.kx,C.ky,C.kz];[0,1,2].forEach(i=>{if(kk[i]<.5)return;const e=[0,100].map(v=>{const c=[0,0,0];c[i]=v;return pt(...c)}),m={x:(e[0].x+e[1].x)/2,y:(e[0].y+e[1].y)/2};
+    if(Math.abs(e[0].x-e[1].x)>Math.abs(e[0].y-e[1].y)){const at=line()?[[0,150,"middle"]]:[[0,20*K,"middle"]],as=line()?[[0,150,"start"]]:[[0,20*K,"start"]],ae=line()?[[0,150,"end"]]:[[0,20*K,"end"]];put(m.x,m.y+4,nm[i],"ax",0,at);put(e[0].x,e[0].y+4,en[i][0],"pl",0,as);put(e[1].x,e[1].y+4,en[i][1],"pl",0,ae)}
+    else{const l=[[-10,5,"end"],[8,-6,"start"],[8,16*K,"start"]];put(m.x,m.y,nm[i],"ax",0,l);put(e[1].x,e[1].y+4,en[i][1],"pl",0,l);put(e[0].x,e[0].y-8,en[i][0],"pl",0,l)}})}
   if(you){const y=pt(r.x,r.y,r.z);s+=`<circle class="you" cx="${y.x}" cy="${y.y}" r="10"/>`;put(y.x,y.y,"You","ax",1)}
   const nam=o=>o.n.t.split("|")[0].replace(/[ →:,;&]+$/,"");
   if(P[sel])put(P[sel].x,P[sel].y,nam(P[sel]),"lb",1);
@@ -421,12 +436,15 @@ function again(){if(!C.raf)C.raf=requestAnimationFrame(stage)}
 function cube(){
   $("ctrees").innerHTML=T.map(t=>`<button data-ct="${t.id}" aria-pressed="${t===C.t}">${esc(t.title.replace("Family Tree of ","").replace(/^the /,"").split(":")[0])}</button>`).join("");
   $("cmode").innerHTML=[["Power as an axis",0],["Power as the force",1],["The binding as the floor",2]].map(([l,k])=>`<button data-fo="${k}" aria-pressed="${(C.floor?2:+C.force)===k}">${l}</button>`).join("");
-  $("cviews").innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${C.view===k}">${v[0]}</button>`).join("")+`<button data-tr="1" aria-pressed="${C.trail}">Show earlier eras</button>`;
+  const vb=k=>`<button data-v="${k}" aria-pressed="${C.view===k}">${vname(k)}</button>`;
+  $("cviews").innerHTML=`<span>Solid</span>${vb("3")}<button data-tr="1" aria-pressed="${C.trail}">Show earlier eras</button>`;
+  $("cflat").innerHTML=`<span>Flat</span>${["2","2s","2t"].map(vb).join("")}`;$("cline").innerHTML=`<span>One line</span>${["1","1p","1i"].map(vb).join("")}`;
+  $("cread").innerHTML=C.view==="3"?"All three axes are open. Fold it flat, or down to one line, and watch what disappears.":`This view hides <b>${hidden(C.view)[1]}%</b> of the distance between branches. Of the pairs that look close, <b>${hidden(C.view)[0]}%</b> are really far apart.`;
   $("era").max=C.t.rows.length-1;$("era").value=C.e;$("era").setAttribute("aria-valuetext",C.t.rows[C.e].replace("|",", "));$("when").textContent=C.t.rows[C.e].replace("|", " · ");$("play").textContent=C.timer?"Pause":"Play";
-  $("cnote").textContent=(C.view==="1"?"One line shows economy alone, the nearest thing here to the old left–right line. ":C.view==="2"?(C.force?"Two axes add where power sits: spread out at the bottom, concentrated at the top. ":"Two axes add power: bound by law at the bottom, above the law at the top. "):"Lines join each branch to the one it came from. ")+(C.force?"The upright axis is now where power sits, spread out or concentrated. The line on each dot is the pull: the further a branch stands above the law, the longer the line. Its direction, away from the binding at the centre, is the idea being tested, not a measurement. In these draft scores the pull grows toward concentrated, state-run and closed, not toward both ends alike. The survey does not ask this question yet, so “You” is not shown. ":hasRes()?"":"Take the survey and your own position appears here as “You.” ")+"Dates are grouped by era, and every position is a draft judgment.";
-  if(C.floor)$("cnote").innerHTML=`The shaded floor is the binding: the law that holds power. Height shows how far a branch stands above it, and the dashed line drops back to the floor. In this view colour shows where power sits: spread out <span class="ramp" aria-hidden="true">${PAL.scale.steps.map((x,i)=>`<i style="background:${fillOf(i*20+1).bg}"></i>`).join("")}</span> concentrated. The “Shade the tree by” buttons change the trees and the ranking, not these colours. ${hasRes()?"":"Take the survey and your own position appears here as “You.” "}Dates are grouped by era, and every position is a draft judgment.`;
+  $("cnote").textContent=(C.view==="3"?"Lines join each branch to the one it came from. ":(VIEWS[C.view].slice(0,3).reduce((a,b)=>a+b)===2?"A flat view keeps two axes and hides the third, like a drawing of one side of a building. ":"One line keeps a single axis and piles everything else on top of itself. ")+"Close means within 10 points, far apart means 40 or more, counted over all 222 branches on the draft scores. ")+(C.force?"The upright axis is now where power sits, spread out or concentrated. The line on each dot is the pull: the further a branch stands above the law, the longer the line. Its direction, away from the binding at the centre, is the idea being tested, not a measurement. In these draft scores the pull grows toward concentrated, state-run and closed, not toward both ends alike. The survey does not ask this question yet, so “You” is not shown. ":hasRes()?"":"Take the survey and your own position appears here as “You.” ")+"Dates are grouped by era, and every position is a draft judgment.";
+  if(C.floor)$("cnote").innerHTML=`${C.view==="3"?"":"Close means within 10 points, far apart means 40 or more, counted over all 222 branches on the draft scores. "}The shaded floor is the binding: the law that holds power. Height shows how far a branch stands above it, and the dashed line drops back to the floor. In this view colour shows where power sits: spread out <span class="ramp" aria-hidden="true">${PAL.scale.steps.map((x,i)=>`<i style="background:${fillOf(i*20+1).bg}"></i>`).join("")}</span> concentrated. The “Shade the tree by” buttons change the trees and the ranking, not these colours. ${hasRes()?"":"Take the survey and your own position appears here as “You.” "}Dates are grouped by era, and every position is a draft judgment.`;
   stage()}
-function view(k){C.view=k;const[,ky,kz,yw,pi]=VIEWS[k],a={ky:C.ky,kz:C.kz,yaw:C.yaw,pitch:C.pitch},b={ky,kz,yaw:yw,pitch:pi},t0=performance.now(),D=matchMedia("(prefers-reduced-motion:reduce)").matches?1:800;C.anim=t0;cube();
+function view(k){C.view=k;const[kx,ky,kz,yw,pi,ro]=VIEWS[k],a={kx:C.kx,ky:C.ky,kz:C.kz,yaw:C.yaw,pitch:C.pitch,roll:C.roll},b={kx,ky,kz,yaw:yw,pitch:pi,roll:ro},t0=performance.now(),D=matchMedia("(prefers-reduced-motion:reduce)").matches?1:800;C.anim=t0;cube();
   const f=now=>{if(C.anim!==t0)return;const u=Math.min(1,Math.max(0,(now-t0)/D)),w=u*u*(3-2*u);for(const q in b)C[q]=a[q]+(b[q]-a[q])*w;stage();if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function stop(){if(C.timer){clearInterval(C.timer);C.timer=0;$("play").textContent="Play"}}
 function go(id){cur=id==="survey"?SURV:id==="cube"?CUBE:id==="all"||!id?ALL:(T.find(t=>t.id===id)||ALL);sel=null;render()}
